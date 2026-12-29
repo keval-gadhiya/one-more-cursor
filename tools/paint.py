@@ -82,10 +82,13 @@ def view(s):
         n=noise(h*2,w,cell,6,sx); n=cv2.remap(n,xx,yy+xx*.13,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); d=np.clip((n-cut)/.9,0,1); lit=np.clip(.5+(n-np.roll(np.roll(n,-20,1),-12,0)),0,1)[...,None]; k=(d*al)[...,None]; sky_=sky_*(1-k)+(c(lo)*(1-lit)+c(hi)*lit)*k
     sky_=grain(brush(np.dstack([sky_,np.ones((h,w),np.float32)]),4))[...,:3]; k=a[...,3:]; return sky_*(1-k)+a[...,:3]*k
 def person(n):
-    """The drawn people get the same brush: warm light from the window side, plum in the shade, paper grain."""
-    a=rd(n); a[...,:3]/=1; h,w=a.shape[:2]; X=np.linspace(0,1,w,dtype=np.float32)[None,:,None]; Y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]
-    q=np.clip(X*1.15+.35-Y*.62,0,1); a[...,:3]*=(c('#a87e98')*(1-q)+c('#fff1de')*q)**.55*1.04; v=noise(h,w,90,4)[...,None]; a[...,:3]*=1+.03*v
-    a=brush(a,3); return grain(a,.022)
+    """The painted people: edges that wander like a flat brush, dry streaks inside the colour, light from the window side."""
+    global rng; rng=np.random.default_rng(4); a=rd(n); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32); a[...,:3]*=a[...,3:]
+    wob=lambda s: noise(h,w,60,2)*1.3+noise(h,w,14,2)*.22
+    a=cv2.remap(a,xx+wob(0),yy+wob(1),cv2.INTER_LINEAR); a[...,:3]/=np.maximum(a[...,3:],1e-3)
+    st=noise(h*2,w,5,2,16.); st=cv2.remap(st,xx,yy+h*.5-xx*.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); v=noise(h,w,120,3)
+    X=np.linspace(0,1,w,dtype=np.float32)[None,:,None]; Y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]; q=np.clip(X*1.0+.45-Y*.5,0,1)
+    a[...,:3]*=(1+.022*st+.02*v)[...,None]*(c('#b48c9c')*(1-q)+c('#fff3e2')*q)**.5; return grain(brush(a,2),.012)
 jobs={
  'gold-wide':lambda: gold('gold-wide',1920,1080),'gold-tall':lambda: gold('gold-tall',1080,1920),'cloud-0':lambda: cloud('cloud-0',5),'cloud-1':lambda: cloud('cloud-1',9),'cloud-2':lambda: cloud('cloud-2',14),'ripple-0':lambda: ripple('ripple-0',3),'ripple-1':lambda: ripple('ripple-1',8),
  **{f'{n}-{s}':(lambda n=n,s=s: wr(f'{n}-{s}',office(f'{n}-{s}',3,sat=.84,gamma=.9,amount=.22))) for n in ('campus-main','campus-gates') for s in ('wide','tall')},

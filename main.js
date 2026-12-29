@@ -3,7 +3,7 @@ import { water } from './water.js';
 // Scrolling is the clock. Every frame is worked out from one number, the
 // position in screens, so the story runs the same way forwards and backwards.
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
-const stage = $('#stage'), ride = $('#ride'), title = $('#title'), sub = $('#sub'), dusk = $('#dusk'), fog = $('#fog'), hint = $('#hint'), real = $('#real');
+const stage = $('#stage'), ride = $('#ride'), title = $('#title'), sub = $('#sub'), dusk = $('#dusk'), fog = $('#fog'), hint = $('#hint');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t));
 const lerp = (a, b, t) => a+(b-a)*t;
@@ -12,8 +12,8 @@ const settle = t => 1-(1-clamp(t))**3;
 const over = (t, a, b) => clamp((t-a)/(b-a));
 
 // ---- the plan, in screens of scrolling
-const LINE = .62, lines = $$('#talk > *');
-const TALK = 2.95, DONE = TALK+LINE*lines.length;
+const LINE = .78, WORDS = $$('[data-id=founders] .line').length;
+const TALK = 2.95, DONE = TALK+LINE*WORDS;
 const fogs = [{ close: 1.0, full: 1.62, part: 2.25, clear: 2.95, card: $('[data-at=meet]') },
               { close: DONE+.1, full: DONE+.7, part: DONE+1.35, clear: DONE+2.05, card: $('[data-at=idea]') },
               { close: DONE+3.3, full: DONE+3.92, part: DONE+4.0, clear: DONE+4.65 },
@@ -27,9 +27,9 @@ const swap = fogs.slice(0, -1).map(f => (f.full+f.part)/2);
 const plans = {
   office: { from: 0, to: 1.75, home: 0, zoom: 4.6,
     wide: { size: [2240,1260], aim: [.5,.335], anchor: .5, top: .19 }, tall: { size: [1260,2240], aim: [.5,.482], anchor: .62, top: .405 } },
-  founders: { from: 1.55, to: swap[1], home: TALK+.3,
-    wide: { size: [2240,1260], aim: [.5,.5], anchor: .55, mouth: .435, people: { dylan: [250,226,.8], evan: [1190,212,.8] } },
-    tall: { size: [1260,2240], aim: [.5,.66], anchor: .72, mouth: .372, people: { dylan: [-100,826,.86], evan: [500,806,.86] } } },
+  founders: { from: 1.55, to: swap[1], home: TALK+.3, lines: Array.from({ length: WORDS }, (_, i) => [TALK+i*LINE, TALK+i*LINE+LINE-.08]),
+    wide: { size: [2240,1260], aim: [.5,.5], anchor: .55, people: { dylan: [250,226,.8], evan: [1190,212,.8] } },
+    tall: { size: [1260,2240], aim: [.5,.66], anchor: .72, people: { dylan: [-100,826,.86], evan: [500,806,.86] } } },
   campus: { from: swap[1], to: fogs[2].full, home: fogs[1].clear+.25, zoom: 3.4, lines: [[fogs[1].clear-.1, fogs[1].clear+.85]],
     wide: { size: [2240,1260], aim: [.5,.596], anchor: .6 }, tall: { size: [1260,2240], aim: [.5,.69], anchor: .85 } },
   desk: { from: swap[2], to: END+1, home: fogs[2].clear+.1, zoom: 1.24, lines: [0,1,2,3].map(i => [fogs[2].clear-.2+i*.82, fogs[2].clear+.56+i*.82]),
@@ -99,14 +99,6 @@ function measure() {
   const roof = office.oy+office[shape].top*office.h, top = Math.max(H*.045, 22), rows = shape === 'tall' ? 3 : 1;
   title.style.setProperty('--size', `${Math.min(shape === 'tall' ? W*.27 : W*.112, (roof-top)/(rows*.95))}px`);
   title.style.paddingTop = `${top}px`;
-  // A balanced line is shorter than its box, so each bubble shrinks to its words.
-  for (const line of lines) {
-    line.style.width = '';
-    const range = document.createRange(), box = getComputedStyle(line);
-    const wide = Math.max(...$$('p,footer', line).map(el => { range.selectNodeContents(el); return Math.max(...[...range.getClientRects()].map(q => q.width)); }));
-    if (line.matches('.says')) line.style.width = `${Math.ceil(wide/(line.getBoundingClientRect().width/line.offsetWidth || 1))+2+parseFloat(box.paddingLeft)*2}px`;
-  }
-  stage.style.setProperty('--mouth', `${founders.oy+founders[shape].mouth*founders.h}px`);
   wake();
 }
 
@@ -118,7 +110,7 @@ function ready(s) {
   for (const l of s.layers) l.el.style.backgroundImage = art(`${l.art}-${shape}`);
   if (s === campus) drift.forEach(c => { c.el.style.backgroundImage = art(`cloud-${c.i}`); });
   if (s === desk) beams.forEach((el, i) => { el.style.backgroundImage = art(`ripple-${i}`); });
-  for (const p of s.people) for (const i of $$('i', p.el)) i.style.backgroundImage = art(`${p.name}-${{ body: 'body', arm: 'arm', head: 'head', talk: 'head-talk', blink: 'head-blink' }[i.className]}`);
+  for (const p of s.people) for (const i of $$('i', p.el)) i.style.backgroundImage = art(`${p.name}-${{ body: 'body', arm: 'arm', head: 'head', blink: 'head-blink' }[i.className]}`);
 }
 function park(s) {
   if (!s.ready) return;
@@ -237,33 +229,21 @@ let blinkAt = { dylan: 2600, evan: 3900 };
 function paintFounders(s, t, now) {
   const open = settle(over(t, fogs[0].part, fogs[0].clear+.25)), on = over(t, TALK, DONE), z = calm.matches ? 1 : lerp(1.22, 1.0, open)+.07*on;
   for (const l of s.layers) move(l.el, look(s, z, l.depth));
-  const at = (t-TALK)/LINE, now_ = Math.floor(at);
-  lines.forEach((line, i) => {
-    const come = settle(over(at, i+.02, i+.26)), gone = i === lines.length-1 ? smooth(over(at, i+1.02, i+1.25)) : smooth(over(at, i+.88, i+1)), show = come*(1-gone);
-    line.style.opacity = show;
-    line.style.visibility = show > .004 ? 'visible' : 'hidden';
-    line.style.transform = calm.matches ? 'none' : `translate3d(0,${(1-come)*26-gone*14}px,0) scale(${lerp(.9, 1, come)})`;
-  });
-  const line = lines[now_], speaker = line?.classList.contains('dylan') ? 'dylan' : line?.classList.contains('evan') ? 'evan' : '';
-  if (speaker !== s.speaker || now_ !== s.line) { s.speaker = speaker; s.line = now_; s.since = now; }
-  const v = look(s, z, 1.02), p = s[shape].people, spoken = (now-s.since)/1000;
+  const speaker = s.words[Math.floor((t-TALK)/LINE)]?.dataset.who ?? '';
+  const v = look(s, z, 1.02), p = s[shape].people;
   for (const one of s.people) {
     const [x, y, k] = p[one.name], flip = one.name === 'evan' ? -1 : 1, w = 1000*k*s.k;
     const breathe = calm.matches ? 0 : Math.sin(now/1500+(flip > 0 ? 0 : 2))*1.6*s.k*2;
     one.el.style.transform = `translate3d(${v.x+x*s.k*v.q+(flip < 0 ? w*v.q : 0)}px,${v.y+(y*s.k+breathe*(one.face ? 1 : .25))*v.q}px,0) scale(${v.q*flip},${v.q})`;
     if (!one.face) continue;
-    const talks = one.name === speaker && !calm.matches && spoken > .12 && spoken < Math.min(3.2, line.textContent.length*.034);
-    // Lips follow a loose rhythm of syllables, not a steady beat.
-    const lips = talks && Math.sin(spoken*21)+Math.sin(spoken*13.3+1)*.8 > -.15;
     const next = blinkAt[one.name], shut = !calm.matches && now > next && now < next+130;
     if (now > next+130) blinkAt[one.name] = now+2300+Math.abs(Math.sin(now))*3200;
-    $('.talk', one.face).style.opacity = +(lips && !shut); $('.blink', one.face).style.opacity = +shut; $('.head', one.face).style.opacity = +!(lips || shut);
-    const nod = calm.matches ? 0 : talks ? Math.sin(spoken*5.2)*1.1-1 : Math.sin(now/2100+flip)*.6+(speaker && speaker !== one.name ? .9 : 0);
-    one.tilt = lerp(one.tilt ?? 0, nod, .12);
+    $('.blink', one.face).style.opacity = +shut; $('.head', one.face).style.opacity = +!shut;
+    const nod = calm.matches ? 0 : Math.sin(now/2100+flip)*.7+(speaker === one.name ? -1.4 : speaker ? 1 : 0);
+    one.tilt = lerp(one.tilt ?? 0, nod, .05);
     one.face.style.transform = `rotate(${one.tilt}deg)`;
   }
-  real.style.opacity = smooth(over(t, TALK-.05, TALK+.2))*(1-smooth(over(t, DONE, DONE+.2)));
-  real.style.visibility = +real.style.opacity ? 'visible' : 'hidden';
+  tell(s, t);
   return t > fogs[0].part && t < fogs[1].full;
 }
 
