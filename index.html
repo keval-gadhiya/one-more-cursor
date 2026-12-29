@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One More Cursor · a story about Figma</title>
+<meta name="description" content="An illustrated scroll story about Figma, the design company, and everyone who joined in. A personal project, not made by Figma.">
+<meta name="theme-color" content="#a9c9bf">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l25 11-12 4-5 12z' fill='%23c8432a' stroke='%23fff6e4' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#2012">Skip to the first chapter</a>
+<main id="ride">
+  <div id="stage">
+    <div id="paper" aria-hidden="true"></div>
+
+    <section class="chapter hill" data-id="start" aria-labelledby="title">
+      <div class="world" aria-hidden="true"><img class="sky" alt=""></div>
+      <h1 id="title"><span>One</span> <span>More</span> <span>Cursor</span></h1>
+      <div class="world" role="img" aria-label="A painting of a large blank canvas on an easel, on a green hill in the morning."><img class="main" alt=""><img class="near" alt=""></div>
+      <p id="tagline">A story about Figma, and everyone who joined in.</p>
+    </section>
+
+    <section class="chapter" data-id="2012" aria-labelledby="t2012">
+      <div class="world" role="img" aria-label="A painting of two students at a desk at dusk, seen from behind. A pool of water with an orange ball shines on their screen and throws ripples of light on the wall."><img class="back" alt=""><img class="main" alt=""><canvas class="portal" aria-hidden="true"></canvas></div>
+      <article class="card"><h2 id="t2012">2012</h2><p><b>Two students and a pool of water.</b> Dylan Field and Evan Wallace met at Brown University. Evan had made water that rippled inside a web browser. If a browser could do that, what else could it do?</p></article>
+      <article class="card note"><p>Dylan won a Thiel Fellowship: <b>$100,000</b> to leave college and build something.</p></article>
+      <article class="card note"><p>Their first ideas were drones, then a meme generator. The memes lasted <b>five days</b>.</p></article>
+    </section>
+
+    <div id="frame" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></div>
+    <div id="cursors" aria-hidden="true"></div>
+    <p id="soon">Next: 2016, everyone in the same file.</p>
+    <p id="hint" aria-hidden="true">Scroll</p>
+  </div>
+</main>
+<nav id="years" aria-label="Chapters"><ol></ol><span aria-hidden="true"></span></nav>
+<footer>A personal project by a fan. Not made, sponsored or endorsed by Figma. <a href="https://github.com/keval-gadhiya/one-more-cursor/blob/main/SOURCES.md">Sources</a></footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
