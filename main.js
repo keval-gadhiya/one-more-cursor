@@ -212,7 +212,8 @@ const fall = Array.from({ length: 22 }, (_, i) => {
 let pool = null, nextDrop = 0, glass = $('.water'), struck = -Infinity, rung = false;
 const beams = $$('.ripples i');
 const lights = $$('.beams i');
-const DAYS = [[0, 0], [.22, 0], [.47, 2], [.53, 2.5], [.66, 2.5], [.74, 3.5], [1, 3.5]];
+// One slow sunset. More than one would flash when somebody scrolls fast.
+const DAYS = [[0, 0], [.24, 0], [.62, .5], [1, .5]];
 function ring(now) { struck = now; party.throw(now); }
 
 const life = {
@@ -254,8 +255,8 @@ const life = {
     pool.draw(calm.matches ? 4000 : now);
   },
   street(s, u, now, c, time) {
-    // Days and nights go by; the last night stays.
-    const days = along(DAYS, u), dark = smooth((.5-.5*Math.cos(days*2*Math.PI)-.22)/.56);
+    // The day turns into a night that stays.
+    const days = along(DAYS, u), dark = .5-.5*Math.cos(days*2*Math.PI);
     for (const el of nights) { el.style.opacity = dark; el.style.visibility = dark > .004 ? '' : 'hidden'; }
     clouds(s, u, time);
     for (const x of s.drift) x.el.style.opacity = 1-dark*.86;
