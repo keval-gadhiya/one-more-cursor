@@ -96,11 +96,10 @@ def rainy(name,w,h):
 jobs={
  'rain-wide':lambda: rainy('rain-wide',1680,945),'rain-tall':lambda: rainy('rain-tall',945,1680),
  **new(('bay-main','bay-near'),sat=.9,gamma=.94,lift='#4d5a78',amount=.18), **new(('hall-main','hall-walk'),sat=.84,gamma=.92,lift='#5a3a5c',amount=.2),
- **new(('stage-main','stage-crowd'),sat=.95,gamma=.86,lift='#3a3468',amount=.25), **new(('honours-main','honours-near'),('wide',),sat=.86,gamma=.9,lift='#5a3a5c',amount=.22),
+ **new(('hill-view','hill-main','hill-near'),sat=.88,gamma=.88,lift='#5a3a5c',amount=.22), **new(('stage-main','stage-crowd'),sat=.95,gamma=.86,lift='#3a3468',amount=.25), **new(('honours-main','honours-near'),('wide',),sat=.86,gamma=.9,lift='#5a3a5c',amount=.22),
  **new(('deal-main','deal-piece','deal-far'),sat=.86,gamma=.92,lift='#4a4470',amount=.25), **new(('wall-main','wall-cab'),sat=.88,gamma=.92,lift='#5a3a5c',amount=.24),
  **new(('bell-main','bell-front','bell-bell'),sat=.88,gamma=.9,lift='#4a3a6c',amount=.2), **new(('city-main',),r=2,sat=.9,gamma=.88,lift='#4a3a6c',amount=.2), **new(('me-room','me-front'),sat=.92,gamma=.74,lift='#5a3a5c',amount=.25),
  **{f'cursor-{i}':(lambda i=i: wr(f'cursor-{i}',cv2.resize(grain(brush(rd(f'cursor-{i}'),2),.01),(320,320),interpolation=cv2.INTER_AREA))) for i in range(6)},
- **{f'sofa-{q}-{s}':(lambda q=q,s=s: wr(f'sofa-{q}-{s}',office(f'sofa-{q}-{s}',3,sat=.86,gamma=.9,lift='#5a3a5c',amount=.26))) for q in ('room','table') for s in ('wide','tall')},
  'bright-wide':lambda: bright('bright-wide',1680,945),'bright-tall':lambda: bright('bright-tall',945,1680),'night-wide':lambda: night('night-wide',1680,945),'night-tall':lambda: night('night-tall',945,1680),**{f'heap-{i}':(lambda i=i: heap(f'heap-{i}',[4,12,23][i])) for i in range(3)},
  **{f'street-{n}-{d}-{s}':(lambda n=n,d=d,s=s: wr(f'street-{n}-{d}-{s}',office(f'street-{n}-{d}-{s}',3,**(dict(sat=.86,gamma=.94,lift='#4d5a78',amount=.2) if d=='day' else dict(sat=.95,gamma=.84,lift='#4a3a6c',amount=.3))))) for n in ('main','city','near') for d in ('day','night') for s in ('wide','tall')},
  'gold-wide':lambda: gold('gold-wide',1920,1080),'gold-tall':lambda: gold('gold-tall',1080,1920),'cloud-0':lambda: cloud('cloud-0',5),'cloud-1':lambda: cloud('cloud-1',9),'cloud-2':lambda: cloud('cloud-2',14),'ripple-0':lambda: ripple('ripple-0',3),'ripple-1':lambda: ripple('ripple-1',8),

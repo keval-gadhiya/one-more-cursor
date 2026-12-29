@@ -94,6 +94,6 @@ The desk with the pool on its screen is imagined. The pool is a new drawing in W
 
 - [Figma's trademark guidelines](https://www.figma.com/using-the-figma-brand/) and [brand book](https://static.figma.com/uploads/6645755656177435f83e10b48d9947645b55a033) were read first. So "Figma" is not part of this site's name, the logo is not redrawn, recoloured or animated, and the site does not copy the look of Figma's pages.
 - The paintings are made for this project: modelled and lit with [Blender](https://www.blender.org/), then painted over in code (`tools/`). No image generator was used.
-- Places are simplified and people in them are imagined. The bridge between two towers stands for the deal that did not close, and the giant numbers in the field stand for places on lists.
+- Places are simplified and the moments are imagined, such as the two founders on a bench above the city. No photo was painted over. The bridge between two towers stands for the deal that did not close, and the giant numbers in the field stand for places on lists.
 - 459 days is counted from 15 September 2022 to 18 December 2023.
 - Fonts: [Caprasimo](https://github.com/docrepair-fonts/caprasimo-fonts), [Instrument Sans](https://github.com/Instrument/instrument-sans) and [Anek Latin](https://github.com/EkType/Anek) (Copyright The Anek Project Authors), all under the SIL Open Font License 1.1 (`fonts/`).

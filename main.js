@@ -44,7 +44,7 @@ const END = fogs.at(-1).full+.5;
 const swap = fogs.slice(0, -1).map(f => (f.full+f.part)/2);
 const scene = Object.fromEntries(scenes.map(s => [s.id, s]));
 for (const s of scenes) {
-  const first = s.open+.5, slot = (s.close+.22-first)/s.notes.length;
+  const first = s.open+.5+(plans[s.id].quiet ?? 0), slot = (s.close+.22-first)/s.notes.length;
   s.notes.forEach((el, i) => Object.assign(el, { from: first+i*slot, until: first+(i+1)*slot-.1 }));
 }
 
@@ -137,7 +137,7 @@ function route() {
 
 // ---- only the scenes near the reader exist; the rest give their memory back
 const art = name => `url(art/${name}.webp)`;
-const CLOUDS = { campus: 'cloud', street: 'heap', bay: 'heap', honours: 'cloud', deal: 'cloud', city: 'cloud' };
+const CLOUDS = { founders: 'cloud', wall: 'heap', campus: 'cloud', street: 'heap', bay: 'heap', honours: 'cloud', deal: 'cloud', city: 'cloud' };
 function ready(s) {
   if (s.ready) return;
   s.ready = true;
@@ -225,8 +225,9 @@ const life = {
     title.style.transform = calm.matches ? 'none' : `translate3d(${-mouse.x*5}px,${-u*H*.2-mouse.y*3}px,0) scale(${1+u*.35})`;
     sub.style.opacity = dusk.style.opacity = 1-smooth(over(u, .04, .26));
   },
-  founders(s, u, now, c) {
-    const v = look(s, c, 1.02), seat = s[shape].heads || (shape === 'tall' ? [[.33, .555], [.62, .555]] : [[.405, .5], [.6, .5]]);
+  founders(s, u, now, c, time) {
+    clouds(s, u, time, .04);
+    const v = look(s, c, 1.02), seat = s[shape].heads || (shape === 'tall' ? [[.335, .435], [.645, .425]] : [[.392, .405], [.588, .395]]);
     tags.forEach((el, i) => {
       const bob = calm.matches ? 0 : Math.sin(now/900+i*2.2)*4;
       el.style.transform = `translate3d(${v.x+seat[i][0]*s.w*v.q}px,${Math.max(12, v.y+seat[i][1]*s.h*v.q+bob)}px,0)`;
@@ -281,7 +282,7 @@ const life = {
     clouds(s, u, time);
     shower.draw(calm.matches ? 0 : now);
   },
-  wall(s, u, now, c) { move(cab, look(s, c, 1.12), lerp(.75, -1.05, u)*s.w); },
+  wall(s, u, now, c, time) { clouds(s, u, time); move(cab, look(s, c, 1.12), lerp(.7, -1.75, u)*s.w); },
   bell(s, u, now, c) {
     const v = look(s, c, 1), [px, py] = shape === 'tall' ? [.5, .505] : [.5, .4576], hit = u > .494;
     if (hit && !rung) ring(now);

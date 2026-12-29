@@ -17,10 +17,24 @@ if not wide:
     old=hz; hz=lambda x,y: old(x,y)
 for q in N: number(*q)
 # scaffolding of small flags, visitors, a dog's worth of life
-for i in range(26):
-    x,y=(R.uniform(-15,15),R.uniform(-3.4,2)) if wide else (R.uniform(-5.5,5.5),R.uniform(-3.4,0)); 
-    if wide and min(abs(x-q[1]) for q in N)<1.2 and y>1: continue
-    tiny(x,y,hz(x,y),R.uniform(-.7,.7),.92,int(R.random()<.25)*2)
+W_,U,D_=lambda q:((-.24,.05,.84),(q,.1,1.93)),((-.3,.05,1.9),(.32,.05,1.93)),None
+ph=((-.07,.34,1.5),(.07,.34,1.5))   # both hands on a phone
+def crowd(x0,y0,rows):
+    for dx,dy,turn,sc,hands,style,shirt,hair,legs in rows:
+        x,y=x0+dx,y0+dy; someone((x,y,hz(x,y)),turn,sc*1.04,hands,shirt,legs,None,hair,style,R.uniform(-.12,.12))
+        if hands is ph: a=(math.cos(turn),math.sin(turn)); box((x-.37*a[1]*sc,y+.37*a[0]*sc,hz(x,y)+1.58*sc),(.16,.02,.09),paint('#f6ead0',1,.6),(0,0,turn))
+def child(x,y,turn,up,shirt,hair,style): someone((x,y,hz(x,y)),turn,.66,U if up else None,shirt,None,None,hair,style)
+def dog(x,y,turn,c):
+    M=paint(c)
+    with group((x,y,hz(x,y)),turn,.9):
+        tube([(0,-.3,.42),(0,0,.44),(0,.25,.47)],.12,M,[.9,1,1.1]); tube([(0,.25,.5),(0,.36,.66)],.08,M); ball((0,.42,.72),(.085,.13,.09),M); [ball((q*.08,.37,.76),(.02,.05,.08),paint('#6b4433')) for q in (-1,1)]; tube([(0,-.36,.46),(.03,-.5,.62),(.08,-.55,.76)],.03,M,[1,.8,.3]); [rod((q*.07,p,.4),(q*.075,p,.02),.035,M) for q in (-1,1) for p in (-.27,.24)]
+# small stories instead of a row of standing people: friends arm in arm, a photo, a child who points, somebody with a dog
+crowd(-9.3,-.6,((-1.5,.2,-.3,1,W_(.3),'long','#e9d8b6','#6b4433','#3f4a5e'),(-1.02,.35,.12,1.05,None,'short','#5f8f86','#2d211e','#5a4a48'),(.95,-.5,.2,1,ph,'bun','#e6b04f','#b8553a','#3f4a5e'),(2.35,.5,.55,1.03,None,'curly','#7b5877','#2d211e','#77675c')))
+child(-7.35,-.35,.45,False,'#e0704e','#6b4433','bob')
+crowd(.1,.7,((-2.5,.1,-.25,1.04,U,'short','#e0704e','#4b2f26','#2f3b46'),(-1.95,-.2,.3,.97,None,'tail','#f6ead0','#d9a55c','#5a4a48'),(1.15,-.7,-.12,1,((-.2,.1,.84),(.3,.03,1.3)),'long','#3f5f73','#2d211e','#8a7a62'),(1.62,-.62,.16,1.07,((-.32,.03,1.32),(.24,.08,.84)),'short','#e6b04f','#8b8380','#3f4a5e'),(3.3,.1,.5,1,ph,'bob','#92a06b','#4b2f26','#3f4a5e')))
+dog(-1.35,-.55,.5,'#c98f5a')
+crowd(9.4,-.5,((-2.2,.5,-.5,1.05,W_(.34),'curly','#5f8f86','#4b2f26','#5a4a48'),(-.6,-.1,-.1,1,None,'bob','#e0704e','#2d211e','#3f4a5e'),(-.12,.1,.15,1.06,None,'short','#f2c9b0','#9a6a3c','#2f3b46'),(1.9,-.3,.35,1,U,'tail','#7b5877','#b8553a','#77675c'),(3.2,.4,.6,1.03,None,'short','#e9d8b6','#2d211e','#3f4a5e')))
+child(8.0,-.55,-.3,True,'#e6b04f','#4b2f26','short'); child(11.95,-.2,.3,False,'#5f8f86','#d9a55c','tail')
 for x in np.arange(-20,21,3.2):
     y=11+R.uniform(-1,1); h=R.uniform(6,9); rod((x,y,hz(x,y)),(x,y,hz(x,y)+h),.035,T('#8a5a4a')); mesh('flag',[(x,y,hz(x,y)+h),(x+1.3,y,hz(x,y)+h-.28),(x,y,hz(x,y)+h-.62)],[(0,1,2)],T(str(R.choice(['#e8694c','#f2b04e','#5f9c86','#9a7ab8','#fbe6cb']))))
 # far hills
