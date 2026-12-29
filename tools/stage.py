@@ -1,5 +1,5 @@
 """Shared helpers for the 3D stages behind the paintings (Blender as a Python module)."""
-import math, sys
+import math, os, sys
 import bpy, numpy as np
 from mathutils import Vector
 

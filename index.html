@@ -3,41 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>One More Cursor · a story about Figma</title>
-<meta name="description" content="An illustrated scroll story about Figma, the design company, and everyone who joined in. A personal project, not made by Figma.">
-<meta name="theme-color" content="#a9c9bf">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l25 11-12 4-5 12z' fill='%23c8432a' stroke='%23fff6e4' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>One More Cursor · the story of Figma, painted by a fan</title>
+<meta name="description" content="The story of Figma, painted scene by scene: the founders, the idea, the launch, every Config and the listing. A personal project, not made by Figma.">
+<meta name="theme-color" content="#a893b6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l25 11-12 4-5 12z' fill='%23b8433a' stroke='%23fff6e4' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#2012">Skip to the first chapter</a>
+<a class="skip" href="#founders">Skip to the founders</a>
 <main id="ride">
   <div id="stage">
-    <div id="paper" aria-hidden="true"></div>
-
-    <section class="chapter hill" data-id="start" aria-labelledby="title">
-      <div class="world" aria-hidden="true"><img class="sky" alt=""></div>
-      <h1 id="title"><span>One</span> <span>More</span> <span>Cursor</span></h1>
-      <div class="world" role="img" aria-label="A painting of a large blank canvas on an easel, on a green hill in the morning."><img class="main" alt=""><img class="near" alt=""></div>
-      <p id="tagline">A story about Figma, and everyone who joined in.</p>
+    <section class="scene on" data-id="office" aria-labelledby="title">
+      <div class="layer" data-art="dusk" data-depth=".12"></div>
+      <div class="layer" data-art="office-far" data-depth=".45"></div>
+      <div class="layer" data-art="office-main" data-depth="1" role="img" aria-label="A painting of Figma's headquarters at sunset: the Phelan Building of 1908, a cream coloured corner building with a round front, on Market Street in San Francisco."></div>
+      <div class="layer tram" data-art="office-tram" data-depth="1"></div>
+      <div class="layer" data-art="office-near" data-depth="1.22"></div>
+      <div id="dusk"></div>
+      <h1 id="title"><span>The</span> <span>Figma</span> <span>Story</span></h1>
+      <p id="sub">An unofficial story, from two students to today</p>
     </section>
 
-    <section class="chapter" data-id="2012" aria-labelledby="t2012">
-      <div class="world" role="img" aria-label="A painting of two students at a desk at dusk, seen from behind. A pool of water with an orange ball shines on their screen and throws ripples of light on the wall."><img class="back" alt=""><img class="main" alt=""><canvas class="portal" aria-hidden="true"></canvas></div>
-      <article class="card"><h2 id="t2012">2012</h2><p><b>Two students and a pool of water.</b> Dylan Field and Evan Wallace met at Brown University. Evan had made water that rippled inside a web browser. If a browser could do that, what else could it do?</p></article>
-      <article class="card note"><p>Dylan won a Thiel Fellowship: <b>$100,000</b> to leave college and build something.</p></article>
-      <article class="card note"><p>Their first ideas were drones, then a meme generator. The memes lasted <b>five days</b>.</p></article>
+    <section class="scene" data-id="founders" aria-labelledby="meet">
+      <div class="layer" data-art="talk-view" data-depth=".9"></div>
+      <div class="layer" data-art="talk-room" data-depth="1" role="img" aria-label="A painting of Dylan Field, with dark curls and a black T-shirt, and Evan Wallace, with fair hair and a blue fleece. They sit at a table by a round window above San Francisco and talk."></div>
+      <div class="person" data-name="dylan"><i class="body"></i><b><i class="head"></i><i class="talk"></i><i class="blink"></i></b></div>
+      <div class="person" data-name="evan"><i class="body"></i><b><i class="head"></i><i class="talk"></i><i class="blink"></i></b></div>
+      <div class="layer" data-art="talk-table" data-depth="1.06"></div>
+      <div class="person" data-name="dylan"><i class="arm"></i></div>
+      <div class="person" data-name="evan"><i class="arm"></i></div>
+      <div id="talk">
+        <blockquote class="says dylan"><p>Evan was just beyond brilliant.</p><footer>Dylan, looking back in 2023</footer></blockquote>
+        <p class="fact"><b>2012</b> Dylan wins a Thiel Fellowship: $100,000 to leave college and build something.</p>
+        <blockquote class="says dylan"><p>Do you want to go do this thing for real?</p><footer>Dylan to Evan, as he retold it in 2023</footer></blockquote>
+        <blockquote class="says evan"><p>When we set out to build Figma we knew it would be a challenge.</p><footer>Evan, 2015</footer></blockquote>
+        <blockquote class="says dylan"><p>We should make a meme creator.</p><footer>Dylan, retelling a low point in 2025</footer></blockquote>
+        <p class="fact"><b>Five days</b> That is how long the meme idea lasted.</p>
+        <blockquote class="says evan"><p>We’ve basically ended up building a browser inside a browser.</p><footer>Evan, 2015</footer></blockquote>
+      </div>
+      <p id="real">An imagined meeting, in their real words. <a href="https://github.com/keval-gadhiya/one-more-cursor/blob/main/SOURCES.md#words">Sources</a></p>
     </section>
 
-    <div id="frame" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></div>
-    <div id="cursors" aria-hidden="true"></div>
-    <p id="soon">Next: 2016, everyone in the same file.</p>
-    <p id="hint" aria-hidden="true">Scroll</p>
+    <div id="fog" aria-hidden="true"></div>
+    <div class="card" data-at="meet"><h2 id="meet">Dylan and Evan</h2><p>Figma’s founders met at Brown University. Evan was Dylan’s teaching assistant.</p></div>
+    <div class="card" data-at="next"><h2>Next: the idea</h2><p>This chapter is still being painted.</p></div>
+    <p id="hint" aria-hidden="true">Scroll<i></i></p>
   </div>
 </main>
-<nav id="years" aria-label="Chapters"><ol></ol><span aria-hidden="true"></span></nav>
-<footer>A personal project by a fan. Not made, sponsored or endorsed by Figma. <a href="https://github.com/keval-gadhiya/one-more-cursor/blob/main/SOURCES.md">Sources</a></footer>
+<nav id="places" aria-label="Chapters"><a href="#office">Headquarters</a><a href="#founders">Founders</a></nav>
+<footer class="foot">A personal project by a fan. Not made, sponsored or endorsed by Figma. <a href="https://github.com/keval-gadhiya/one-more-cursor/blob/main/SOURCES.md">Sources</a></footer>
 <script type="module" src="main.js"></script>
 </body>
 </html>

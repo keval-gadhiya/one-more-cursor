@@ -76,10 +76,28 @@ Figma called San Francisco 2025 its [eighth Config](https://www.figma.com/blog/c
 
 Left out: a claim that Figma is on the TIME100 Companies list of 2026. [TIME's own list](https://time.com/article/2026/04/29/time-reveals-the-2026-time100-most-influential-companies-in-the-world/) does not name it.
 
+## Headquarters
+
+| Fact | Source |
+| --- | --- |
+| 760 Market Street, San Francisco: the Phelan Building of 1908, by William Curlett, with Figma among its tenants | [Wikipedia: Phelan Building](https://en.wikipedia.org/wiki/Phelan_Building) |
+
+## Words
+
+The founders scene is an imagined meeting. Every speech bubble holds words they really said or wrote, in different years and to different people.
+
+| Words | Who and when | Source |
+| --- | --- | --- |
+| "Evan was just beyond brilliant." | Dylan Field, February 2023 | [Fireside chat with Elad Gil](https://blog.eladgil.com/p/transcript-and-video-fireside-w-dylan) |
+| "Do you want to go do this thing for real?" | Dylan Field, retelling his call to Evan, February 2023 | the same talk |
+| "We should make a meme creator." | Dylan Field, retelling, June 2025 | [7 moments that shaped Figma](https://www.figma.com/blog/7-moments-that-shaped-figma/) |
+| "When we set out to build Figma we knew it would be a challenge." | Evan Wallace, December 2015 | [Building a professional design tool on the web](https://www.figma.com/blog/building-a-professional-design-tool-on-the-web/) |
+| "We've basically ended up building a browser inside a browser." | Evan Wallace, December 2015, from a longer sentence | the same article |
+
 ## Brand, art and fonts
 
 - [Figma's trademark guidelines](https://www.figma.com/using-the-figma-brand/) and [brand book](https://static.figma.com/uploads/6645755656177435f83e10b48d9947645b55a033) were read first. So "Figma" is not part of this site's name, the logo is not redrawn, recoloured or animated, and the site does not copy the look of Figma's pages.
 - The paintings are made for this project: modelled and lit with [Blender](https://www.blender.org/), then painted over in code (`tools/`). No photos were traced and no image generator was used.
-- People are drawn from behind. The scenes are impressions, not records of a real room or moment.
-- The pool in the 2012 scene is a new drawing, a nod to Evan Wallace's WebGL Water.
+- Dylan Field and Evan Wallace are drawn by hand as code (`tools/people.html`), as broad, friendly likenesses.
+- The room, and the two of them at that table, are imagined.
 - Fonts: [Caprasimo](https://github.com/docrepair-fonts/caprasimo-fonts) and [Instrument Sans](https://github.com/Instrument/instrument-sans), both under the SIL Open Font License (`fonts/`).

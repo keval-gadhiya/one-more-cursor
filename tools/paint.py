@@ -35,12 +35,47 @@ def sky(name,w,h):
     for cell,sx,cut,band,wide,al in ((250,2.6,.62,.2,.15,.8),(170,3.2,.75,.45,.1,.6)):
         n=noise(h,w,cell,6,sx)-((y[...,0]-band)/wide)**2*.9; d=np.clip((n-cut)/.5,0,1); d=d*d*(3-2*d); lit=np.clip(.5+(n-np.roll(np.roll(n,-34,1),20,0))*1.1,0,1)[...,None]; col=c('#d9bfae')*(1-lit)+c('#fff4dd')*lit; k=d[...,None]*al; a=a*(1-k)+col*k
     a=brush(np.dstack([a,np.ones((h,w),np.float32)]),8); wr(name,grain(a,.012)[...,:3],84)
+def dusk(name,w,h):
+    """A San Francisco evening: rose above, peach below, thin clouds drawn out by the wind."""
+    y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]; X=np.linspace(0,1,w,dtype=np.float32)[None,:,None]; stops=((0,'#a68fb4'),(.2,'#c79bb4'),(.42,'#e6a5a9'),(.62,'#f3b7a2'),(.8,'#f9cfa8'),(1,'#fbdcb4')); a=np.zeros((h,w,3),np.float32)
+    for (p,q),(r,s) in zip(stops,stops[1:]): m=(y>=p)&(y<=r); t=(y-p)/(r-p); a=np.where(m,c(q)*(1-t)+c(s)*t,a)
+    g=np.exp(-((X-1.02)/.5)**2-((y-.72)/.34)**2); a=a*(1-.6*g)+c('#ffe0a8')*.6*g
+    k0=min(w,h)/945; yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
+    for cell,sx,cut,band,wide,al,hi,lo,sl in ((210,4.6,.35,.16,.2,.75,'#f7b3ae','#a98bb0',.16),(120,5.5,.5,.38,.17,.7,'#ffc9b0','#c892a6',.12),(60,7,.75,.3,.3,.5,'#ffd6bd','#d59dac',.14)):
+        n=noise(h*2,w,cell*k0,6,sx); n=cv2.remap(n,xx,yy+h*.3+xx*sl,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); d=np.clip((n-cut-((y[...,0]-band)/wide)**2*.9)/.9,0,1); d=d**1.3*(1.6-.6*d); lit=np.clip(.45+(n-np.roll(np.roll(n,int(-26*k0),1),int(-14*k0),0))*1.0,0,1)[...,None]; k=d[...,None]*al; a=a*(1-k)+(c(lo)*(1-lit)+c(hi)*lit)*k
+    a=brush(np.dstack([a,np.ones((h,w),np.float32)]),5); wr(name,grain(a,.014)[...,:3],84)
 def paper(name,n=512):
     a=np.ones((n,n,3),np.float32)*c('#fbf4e6'); f=np.zeros((n,n),np.float32)
     for s in (1,2,5,16): b=cv2.GaussianBlur(np.tile(rng.normal(size=(n,n)).astype(np.float32),(3,3)),(0,0),s)[n:2*n,n:2*n]; f+=b/b.std()
     wr(name,a*(1+.004*f)[...,None],90)
 def leaf(n,r,**g): return grain(grade(brush(rd(n),r),**g))
+def office(n,r=3,**k):
+    a=rd(n); return grain(grade(brush(a,r),**{**dict(sat=.9,gamma=.93,lift='#5a3a5c',amount=.25),**k}),.014)
+def fog(name,w,h,seed,hi='#ffe9d6',lo='#eab9b6'):
+    """One bank of San Francisco fog: dense in the middle, wisps at the edge."""
+    global rng; rng=np.random.default_rng(seed); y,x=np.mgrid[0:h,0:w].astype(np.float32); u,v=x/w*2-1,y/h*2-1; n=noise(h,w,210,6,1.7); d=1.25-(u*u*.95+v*v*1.15)*1.35+n*.3; k=np.clip(d/.75,0,1); k=k*k*(3-2*k); k*=np.clip((1-np.abs(u))/.14,0,1)*np.clip((1-np.abs(v))/.14,0,1)
+    lit=np.clip(.52+(n-np.roll(np.roll(n,-30,1),24,0))*.7-v*.22,0,1)[...,None]; a=np.dstack([c(lo)*(1-lit)+c(hi)*lit,k]).astype(np.float32); wr(name,grain(brush(a,5),.012),80)
+def view(s):
+    """The city from the window, with a morning sky behind it."""
+    a=office(f'talk-view-{s}',4,sat=.95,gamma=.98,amount=.1); h,w=a.shape[:2]; y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]; m=.66 if s=='wide' else .62; y=y/m
+    sky_=np.zeros((h,w,3),np.float32); stops=((0,'#b896b8'),(.3,'#dca5b2'),(.6,'#f5bda4'),(.85,'#fdd9a4'),(3,'#ffe6b8'))
+    for (p,q),(r_,t_) in zip(stops,stops[1:]): k=(y>=p)&(y<=r_); t=(y-p)/(r_-p); sky_=np.where(k,c(q)*(1-t)+c(t_)*t,sky_)
+    yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
+    for cell,sx,cut,al,hi,lo in ((150,4.5,.25,.7,'#ffd2b0','#cf9bb0'),(70,6,.6,.6,'#ffe3c0','#e2a8a8')):
+        n=noise(h*2,w,cell,6,sx); n=cv2.remap(n,xx,yy+xx*.13,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); d=np.clip((n-cut)/.9,0,1); lit=np.clip(.5+(n-np.roll(np.roll(n,-20,1),-12,0)),0,1)[...,None]; k=(d*al)[...,None]; sky_=sky_*(1-k)+(c(lo)*(1-lit)+c(hi)*lit)*k
+    sky_=grain(brush(np.dstack([sky_,np.ones((h,w),np.float32)]),4))[...,:3]; k=a[...,3:]; return sky_*(1-k)+a[...,:3]*k
+def person(n):
+    """The drawn people get the same brush: warm light from the window side, plum in the shade, paper grain."""
+    a=rd(n); a[...,:3]/=1; h,w=a.shape[:2]; X=np.linspace(0,1,w,dtype=np.float32)[None,:,None]; Y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]
+    q=np.clip(X*1.15+.35-Y*.62,0,1); a[...,:3]*=(c('#a87e98')*(1-q)+c('#fff1de')*q)**.55*1.04; v=noise(h,w,90,4)[...,None]; a[...,:3]*=1+.03*v
+    a=brush(a,3); return grain(a,.022)
 jobs={
+ **{f'fog-{i}':(lambda i=i: fog(f'fog-{i}',1200,760,20+i)) for i in range(3)},
+ **{f'talk-view-{s}':(lambda s=s: wr(f'talk-view-{s}',view(s))) for s in ('wide','tall')},
+ **{f'talk-{q}-{s}':(lambda q=q,s=s: wr(f'talk-{q}-{s}',office(f'talk-{q}-{s}',4,sat=.92,gamma=.86,lift='#5a3a5c',amount=.3))) for q in ('room','table') for s in ('wide','tall')},
+ **{n:(lambda n=n: wr(n,person(n))) for n in ('dylan-body','dylan-arm','dylan-head','dylan-head-talk','dylan-head-blink','evan-body','evan-arm','evan-head','evan-head-talk','evan-head-blink')},
+ 'dusk-wide':lambda: dusk('dusk-wide',1680,945), 'dusk-tall':lambda: dusk('dusk-tall',945,1680),
+ **{f'office-{q}-{s}':(lambda q=q,s=s: wr(f'office-{q}-{s}',office(f'office-{q}-{s}',3 if q!='near' else 4))) for q in ('main','far','near','tram') for s in ('wide','tall')},
  'sky-wide':lambda: sky('sky-wide',1680,945), 'sky-tall':lambda: sky('sky-tall',945,1680), 'paper':lambda: paper('paper'),
  **{f'hill-{s}':(lambda s=s: wr(f'hill-{s}',leaf(f'hill-{s}',4,sat=.86,gamma=.94,warm=(1.03,1,.97)))) for s in ('wide','tall')},
  **{f'hill-near-{s}':(lambda s=s: wr(f'hill-near-{s}',leaf(f'hill-near-{s}',4,sat=.86,gamma=1.05,warm=(1.02,1,.95)))) for s in ('wide','tall')},
