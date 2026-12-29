@@ -55,6 +55,23 @@ def fog(name,w,h,seed,hi='#ffe9d6',lo='#eab9b6'):
     """One bank of San Francisco fog: dense in the middle, wisps at the edge."""
     global rng; rng=np.random.default_rng(seed); y,x=np.mgrid[0:h,0:w].astype(np.float32); u,v=x/w*2-1,y/h*2-1; n=noise(h,w,210,6,1.7); d=1.25-(u*u*.95+v*v*1.15)*1.35+n*.3; k=np.clip(d/.75,0,1); k=k*k*(3-2*k); k*=np.clip((1-np.abs(u))/.14,0,1)*np.clip((1-np.abs(v))/.14,0,1)
     lit=np.clip(.52+(n-np.roll(np.roll(n,-30,1),24,0))*.7-v*.22,0,1)[...,None]; a=np.dstack([c(lo)*(1-lit)+c(hi)*lit,k]).astype(np.float32); wr(name,grain(brush(a,5),.012),80)
+def gold(name,w,h):
+    """A New England autumn evening: plum above, apricot at the roofs, a few slow clouds."""
+    y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]; stops=((0,'#9b87ae'),(.25,'#bb93ad'),(.48,'#dd9fa0'),(.68,'#f3b48f'),(.85,'#fccf94'),(1,'#fee0ac')); a=np.zeros((h,w,3),np.float32)
+    for (p,q),(r,s) in zip(stops,stops[1:]): m=(y>=p)&(y<=r); a=np.where(m,c(q)*(1-(y-p)/(r-p))+c(s)*(y-p)/(r-p),a)
+    k0=min(w,h)/945; yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
+    for cell,sx,cut,band,al,hi,lo in ((200,5,.5,.12,.6,'#e9a9ae','#9c83a8'),(110,7,.7,.4,.6,'#ffc79f','#cb92a0')):
+        n=noise(h*2,w,cell*k0,6,sx); n=cv2.remap(n,xx,yy+h*.2-xx*.06,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); d=np.clip((n-cut-((y[...,0]-band)/.25)**2*.9)/.9,0,1)**1.3; lit=np.clip(.4+(n-np.roll(n,int(-24*k0),0)),0,1)[...,None]; k=d[...,None]*al; a=a*(1-k)+(c(lo)*(1-lit)+c(hi)*lit)*k
+    wr(name,grain(brush(np.dstack([a,np.ones((h,w),np.float32)]),5),.014)[...,:3],84)
+def cloud(name,seed,hi='#ffd3b4',lo='#b98aa6',w=1300,h=420):
+    """A single long cloud that can drift on its own: flat underneath, heaped on top, lit from below by a low sun."""
+    global rng; rng=np.random.default_rng(seed); y,x=np.mgrid[0:h,0:w].astype(np.float32); u,v=x/w*2-1,y/h*2-1; n=noise(h,w,150,6,2.2); n2=noise(h,w,420,2,1.5); top=np.where(v<.25,((v-.25)/1.05)**2,((v-.25)/.42)**2); d=1.05-(np.abs(u)**2.4*1.15+top)*1.25+n*.24+n2*.16; k=np.clip(d/.42,0,1); k=k*k*(3-2*k); k*=np.clip((1-np.abs(u))/.1,0,1)*np.clip((1-np.abs(v))/.1,0,1)
+    lit=np.clip(.42+v*.5+(n-np.roll(np.roll(n,26,0),14,1))*.55,0,1)[...,None]; wr(name,grain(brush(np.dstack([c(lo)*(1-lit)+c(hi)*lit,k*.92]).astype(np.float32),5),.012),82)
+def ripple(name,seed,n=900):
+    """Light thrown on a wall by moving water: thin bright lines where soft waves cross, fading outwards."""
+    global rng; rng=np.random.default_rng(seed); a=np.zeros((n,n),np.float32)
+    for cell,am in ((150,1.),(95,.7)): q=noise(n,n,cell,2)+.25*noise(n,n,cell*.4,1); a+=am*np.exp(-(np.abs(q)/.13)**1.1)
+    a=cv2.GaussianBlur(a,(0,0),2.2); y,x=np.mgrid[-1:1:n*1j,-1:1:n*1j].astype(np.float32); a*=np.clip(1-np.hypot(x,y),0,1)**1.1; wr(name,np.dstack([np.ones((n,n,3),np.float32)*c('#c9efdc'),np.clip(a*.8,0,1)]).astype(np.float32),82)
 def view(s):
     """The city from the window, with a morning sky behind it."""
     a=office(f'talk-view-{s}',4,sat=.95,gamma=.98,amount=.1); h,w=a.shape[:2]; y=np.linspace(0,1,h,dtype=np.float32)[:,None,None]; m=.66 if s=='wide' else .62; y=y/m
@@ -70,6 +87,9 @@ def person(n):
     q=np.clip(X*1.15+.35-Y*.62,0,1); a[...,:3]*=(c('#a87e98')*(1-q)+c('#fff1de')*q)**.55*1.04; v=noise(h,w,90,4)[...,None]; a[...,:3]*=1+.03*v
     a=brush(a,3); return grain(a,.022)
 jobs={
+ 'gold-wide':lambda: gold('gold-wide',1920,1080),'gold-tall':lambda: gold('gold-tall',1080,1920),'cloud-0':lambda: cloud('cloud-0',5),'cloud-1':lambda: cloud('cloud-1',9),'cloud-2':lambda: cloud('cloud-2',14),'ripple-0':lambda: ripple('ripple-0',3),'ripple-1':lambda: ripple('ripple-1',8),
+ **{f'{n}-{s}':(lambda n=n,s=s: wr(f'{n}-{s}',office(f'{n}-{s}',3,sat=.84,gamma=.9,amount=.22))) for n in ('campus-main','campus-gates') for s in ('wide','tall')},
+ **{f'{n}-{s}':(lambda n=n,s=s: wr(f'{n}-{s}',office(f'{n}-{s}',3,sat=.92,gamma=.7,amount=.18))) for n in ('desk-room','desk-chairs') for s in ('wide','tall')},
  **{f'fog-{i}':(lambda i=i: fog(f'fog-{i}',1200,760,20+i)) for i in range(3)},
  **{f'talk-view-{s}':(lambda s=s: wr(f'talk-view-{s}',view(s))) for s in ('wide','tall')},
  **{f'talk-{q}-{s}':(lambda q=q,s=s: wr(f'talk-{q}-{s}',office(f'talk-{q}-{s}',4,sat=.92,gamma=.86,lift='#5a3a5c',amount=.3))) for q in ('room','table') for s in ('wide','tall')},

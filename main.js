@@ -1,3 +1,5 @@
+import { water } from './water.js';
+
 // Scrolling is the clock. Every frame is worked out from one number, the
 // position in screens, so the story runs the same way forwards and backwards.
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -13,17 +15,25 @@ const over = (t, a, b) => clamp((t-a)/(b-a));
 const LINE = .62, lines = $$('#talk > *');
 const TALK = 2.95, DONE = TALK+LINE*lines.length;
 const fogs = [{ close: 1.0, full: 1.62, part: 2.25, clear: 2.95, card: $('[data-at=meet]') },
-              { close: DONE+.1, full: DONE+.7, part: 99, clear: 100, card: $('[data-at=next]') }];
-const END = DONE+1.05;
+              { close: DONE+.1, full: DONE+.7, part: DONE+1.35, clear: DONE+2.05, card: $('[data-at=idea]') },
+              { close: DONE+3.3, full: DONE+3.92, part: DONE+4.0, clear: DONE+4.65 },
+              { close: DONE+7.75, full: DONE+8.35, part: 99, clear: 100, card: $('[data-at=next]') }];
+const END = DONE+8.7;
+// Two scenes change places in the thick of the fog between them.
+const swap = fogs.slice(0, -1).map(f => (f.full+f.part)/2);
 
 // Points of the paintings, as fractions. `aim` is what the camera flies to:
 // the round corner room on the tenth floor.
 const plans = {
   office: { from: 0, to: 1.75, home: 0, zoom: 4.6,
     wide: { size: [2240,1260], aim: [.5,.335], anchor: .5, top: .19 }, tall: { size: [1260,2240], aim: [.5,.482], anchor: .62, top: .405 } },
-  founders: { from: 1.55, to: END+1, home: TALK+.3,
+  founders: { from: 1.55, to: swap[1], home: TALK+.3,
     wide: { size: [2240,1260], aim: [.5,.5], anchor: .55, mouth: .435, people: { dylan: [250,226,.8], evan: [1190,212,.8] } },
     tall: { size: [1260,2240], aim: [.5,.66], anchor: .72, mouth: .372, people: { dylan: [-100,826,.86], evan: [500,806,.86] } } },
+  campus: { from: swap[1], to: fogs[2].full, home: fogs[1].clear+.25, zoom: 3.4, lines: [[fogs[1].clear-.1, fogs[1].clear+.85]],
+    wide: { size: [2240,1260], aim: [.5,.596], anchor: .6 }, tall: { size: [1260,2240], aim: [.5,.69], anchor: .85 } },
+  desk: { from: swap[2], to: END+1, home: fogs[2].clear+.1, zoom: 1.24, lines: [0,1,2,3].map(i => [fogs[2].clear-.2+i*.82, fogs[2].clear+.56+i*.82]),
+    wide: { size: [2240,1260], aim: [.5,.57], anchor: .6, screen: [.3547,.4180,.6453,.7212], glow: [.5,.4,.62] }, tall: { size: [1260,2240], aim: [.5,.66], anchor: .8, screen: [.2966,.5909,.7034,.7570], glow: [.5,.56,1.15] } },
 };
 const scenes = Object.entries(plans).map(([id, plan]) => {
   const el = $(`[data-id="${id}"]`);
@@ -31,7 +41,8 @@ const scenes = Object.entries(plans).map(([id, plan]) => {
     layers: $$('.layer', el).map(el => ({ el, art: el.dataset.art, depth: +el.dataset.depth })),
     people: $$('.person', el).map(el => ({ el, name: el.dataset.name, face: $('b', el) })) };
 });
-const [office, founders] = scenes;
+const [office, founders, campus, desk] = scenes;
+for (const s of scenes) s.words = $$('.line', s.el);
 
 // ---- fog: a few banks that roll in from both sides, meet, and part again
 const BANKS = [[-.12,-.06,-1],[.42,-.14,1],[.1,.2,-1],[.55,.26,1],[-.2,.48,-1],[.3,.56,1],[.6,.62,1],[.02,.74,-1]];
@@ -46,6 +57,7 @@ function weather(t) {
   for (const f of fogs) {
     if (t > f.close && t < f.clear) phase = t < f.part ? over(t, f.close, f.full) : 1+over(t, f.part, f.clear);
     const show = smooth(over(t, f.full-.2, f.full+.05))*(1-smooth(over(t, f.part-.02, f.part+.22)));
+    if (!f.card) continue;
     f.card.style.opacity = show;
     f.card.style.visibility = show > .004 ? 'visible' : 'hidden';
     f.card.style.transform = calm.matches ? 'none' : `translate3d(0,${(1-settle(over(t, f.full-.2, f.full+.15)))*40-smooth(over(t, f.part-.02, f.part+.3))*50}px,0)`;
@@ -80,6 +92,9 @@ function measure() {
     for (const l of s.layers) { l.el.style.width = `${s.w}px`; l.el.style.height = `${s.h}px`; }
     for (const one of s.people) { one.el.style.width = one.el.style.height = ''; one.el.style.width = `${1000*k*p.people[one.name][2]}px`; one.el.style.height = `${1150*k*p.people[one.name][2]}px`; }
   }
+  const [sa, sb, sc, sd] = desk[shape].screen, sharp = Math.min(devicePixelRatio, 2)*desk.zoom;
+  glass.style.width = `${(sc-sa)*desk.w}px`; glass.style.height = `${(sd-sb)*desk.h}px`;
+  glass.width = Math.min(1200, (sc-sa)*desk.w*sharp); glass.height = glass.width*(sd-sb)*desk.h/((sc-sa)*desk.w);
   // The title fills the sky above the roof, whatever the screen.
   const roof = office.oy+office[shape].top*office.h, top = Math.max(H*.045, 22), rows = shape === 'tall' ? 3 : 1;
   title.style.setProperty('--size', `${Math.min(shape === 'tall' ? W*.27 : W*.112, (roof-top)/(rows*.95))}px`);
@@ -101,12 +116,16 @@ function ready(s) {
   if (s.ready) return;
   s.ready = true;
   for (const l of s.layers) l.el.style.backgroundImage = art(`${l.art}-${shape}`);
+  if (s === campus) drift.forEach(c => { c.el.style.backgroundImage = art(`cloud-${c.i}`); });
+  if (s === desk) beams.forEach((el, i) => { el.style.backgroundImage = art(`ripple-${i}`); });
   for (const p of s.people) for (const i of $$('i', p.el)) i.style.backgroundImage = art(`${p.name}-${{ body: 'body', arm: 'arm', head: 'head', talk: 'head-talk', blink: 'head-blink' }[i.className]}`);
 }
 function park(s) {
   if (!s.ready) return;
   s.ready = false;
   for (const l of s.layers) l.el.style.backgroundImage = '';
+  if (s === campus) drift.forEach(c => { c.el.style.backgroundImage = ''; });
+  if (s === desk) { beams.forEach(el => { el.style.backgroundImage = ''; }); if (pool) { pool.release(); pool = null; const fresh = glass.cloneNode(); glass.replaceWith(fresh); glass = fresh; } }
   for (const p of s.people) for (const i of $$('i', p.el)) i.style.backgroundImage = '';
 }
 
@@ -143,6 +162,76 @@ function paintOffice(s, t, now) {
   sub.style.opacity = dusk.style.opacity = 1-smooth(over(u, .04, .26));
   return arrive < 1;
 }
+
+// ---- one short line at a time, over the painting
+function tell(s, t) {
+  s.words.forEach((el, i) => {
+    const [a, b] = s.lines[i], come = settle(over(t, a, a+.2)), gone = smooth(over(t, b, b+.12)), show = come*(1-gone);
+    el.style.opacity = show;
+    el.style.visibility = show > .004 ? 'visible' : 'hidden';
+    el.style.transform = calm.matches ? 'none' : `translate3d(0,${(1-come)*24-gone*12}px,0)`;
+  });
+}
+
+// ---- Brown: through the gates and up the path, under slow clouds and falling leaves
+const drift = $$('.clouds i', campus.el).map((el, i) => ({ el, i, y: [.1,.26,.02][i], size: [.62,.44,.5][i], pace: [.0042,.0065,.0034][i], at: [.12,.62,.88][i] }));
+const fall = Array.from({ length: 22 }, (_, i) => {
+  const el = document.createElement('i'), q = n => { const v = Math.sin(i*127.1+n*311.7)*43758.5; return v-Math.floor(v); };
+  el.style.setProperty('--s', 9+q(1)*15); el.style.background = ['#e59a4a','#c9683f','#f0bb62','#a9503c'][i%4];
+  $('.leaves', campus.el).append(el);
+  return { el, x: q(2), at: q(3), pace: .055+q(4)*.05, sway: 14+q(5)*40, spin: q(6)*6.3 };
+});
+function paintCampus(s, t, now) {
+  const [open, end] = [fogs[1].part, s.to], u = over(t, open, end), z = calm.matches ? 1 : Math.exp(Math.log(s.zoom)*u**1.9), time = calm.matches ? 0 : now/1000;
+  for (const l of s.layers) {
+    const v = look(s, z, l.depth);
+    move(l.el, v);
+    if (l.depth > 2) l.el.style.visibility = v.q > 9 ? 'hidden' : '';
+  }
+  for (const c of drift) {
+    const w = s.w*c.size*(shape === 'tall' ? 1.7 : 1), x = ((c.at+time*c.pace)%1)*(W+w)-w;
+    c.el.style.width = `${w}px`; c.el.style.height = `${w*420/1300}px`;
+    c.el.style.transform = `translate3d(${x-mouse.x*6*(c.i+1)}px,${s.oy+c.y*s.h-u*H*(.1+.05*c.i)}px,0)`;
+  }
+  for (const f of fall) {
+    const p = (f.at+time*f.pace)%1, wind = Math.sin(time*.9+f.spin)*f.sway;
+    f.el.style.transform = `translate3d(${((f.x+p*.22)%1)*(W+60)-30+wind}px,${p*(H+80)-40}px,0) rotate(${f.spin+time*1.4+wind*.03}rad) rotateY(${time*2.1+f.spin*3}rad)`;
+    f.el.style.opacity = calm.matches ? 0 : Math.min(1, p*8, (1-p)*8);
+  }
+  tell(s, t);
+  return true;
+}
+
+// ---- the desk: a live pool on the screen, and its light on the wall
+let pool = null, nextDrop = 0;
+let glass = $('.water', desk.el);
+const beams = $$('.ripples i', desk.el);
+function paintDesk(s, t, now) {
+  const u = over(t, fogs[2].part, s.lines.at(-1)[1]+.3), z = calm.matches ? 1 : lerp(1.1, s.zoom, smooth(u)), p = s[shape], v = look(s, z, 1);
+  for (const l of s.layers) move(l.el, look(s, z, l.depth));
+  const [a, b, c, d] = p.screen;
+  glass.style.transform = `translate3d(${v.x+a*s.w*v.q}px,${v.y+b*s.h*v.q}px,0) scale(${v.q})`;
+  const g = p.glow[2]*s.w, time = calm.matches ? 0 : now/1000;
+  beams.forEach((el, i) => {
+    const m = i ? -1 : 1;
+    el.style.width = el.style.height = `${g}px`;
+    el.style.transform = `translate3d(${v.x+(p.glow[0]*s.w-g/2)*v.q+Math.sin(time*.43+i*2)*g*.022}px,${v.y+(p.glow[1]*s.h-g/2)*v.q+Math.cos(time*.37+i)*g*.02}px,0) scale(${v.q*(1+Math.sin(time*.5+i*1.7)*.03)}) rotate(${m*(4+Math.sin(time*.21)*3)}deg)`;
+    el.style.opacity = .5+Math.sin(time*.8+i*Math.PI)*.22;
+  });
+  pool ||= water(glass);
+  if (pool) {
+    if (!calm.matches && now > nextDrop) { pool.drop(.18+Math.abs(Math.sin(now*.7))*.64, .2+Math.abs(Math.cos(now*.43))*.6, .8, now); nextDrop = now+1500+Math.abs(Math.sin(now))*1100; }
+    pool.draw(calm.matches ? 4000 : now);
+  }
+  tell(s, t);
+  return true;
+}
+desk.el.addEventListener('pointermove', e => {
+  if (!pool || calm.matches) return;
+  const r = glass.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height, now = performance.now();
+  if (x > 0 && x < 1 && y > 0 && y < 1 && now > (pool.touched || 0)+90) { pool.touched = now; pool.drop(x, y, .55, now); }
+});
+const paints = { office: paintOffice, founders: paintFounders, campus: paintCampus, desk: paintDesk };
 
 let blinkAt = { dylan: 2600, evan: 3900 };
 function paintFounders(s, t, now) {
@@ -181,6 +270,7 @@ function paintFounders(s, t, now) {
 // ---- one frame
 let spot = -1, speed = 0, task = 0, before = 0, leaping = false;
 const links = $$('#places a');
+let chapter = -1;
 function wake() { if (!task) task = requestAnimationFrame(tick); }
 function tick(now) {
   task = 0;
@@ -199,15 +289,21 @@ function tick(now) {
   mouse.x += (mouse.toX-mouse.x)*f; mouse.y += (mouse.toY-mouse.y)*f;
   let alive = false;
   for (const s of scenes) {
-    if (spot > s.from-1.5 && spot < s.to+.6) ready(s); else park(s);
+    if (spot > s.from-1.3 && spot < s.to+.6) ready(s); else park(s);
     // The scenes change places behind the fog.
-    const on = s === office ? spot < 1.9 : spot >= 1.9;
+    const i = scenes.indexOf(s), on = spot >= (i ? swap[i-1] : -1) && spot < (swap[i] ?? 99);
     s.el.classList.toggle('on', on);
-    if (on) alive = (s === office ? paintOffice : paintFounders)(s, spot, now) || alive;
+    if (on) alive = paints[s.id](s, spot, now) || alive;
   }
   weather(spot);
   hint.classList.toggle('off', spot > .05);
-  links.forEach((a, i) => (spot < 1.6 ? 0 : 1) === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  const here = spot < 1.6 ? 0 : spot < fogs[1].full ? 1 : 2;
+  if (here !== chapter) {
+    chapter = here;
+    links.forEach((a, i) => here === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    const bar = $('#places'), a = links[here];
+    bar.scrollTo({ left: a.offsetLeft-(bar.clientWidth-a.offsetWidth)/2, behavior: calm.matches ? 'auto' : 'smooth' });
+  }
   if (spot !== goal || alive && !calm.matches || Math.abs(mouse.x-mouse.toX)+Math.abs(mouse.y-mouse.toY) > .002) wake();
 }
 

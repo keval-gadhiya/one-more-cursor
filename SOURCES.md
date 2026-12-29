@@ -82,6 +82,14 @@ Left out: a claim that Figma is on the TIME100 Companies list of 2026. [TIME's o
 | --- | --- |
 | 760 Market Street, San Francisco: the Phelan Building of 1908, by William Curlett, with Figma among its tenants | [Wikipedia: Phelan Building](https://en.wikipedia.org/wiki/Phelan_Building) |
 
+## Places
+
+| Fact | Source |
+| --- | --- |
+| University Hall, Brown University, built in 1770, framed by the Van Wickle Gates of 1901 | [Wikipedia: University Hall](https://en.wikipedia.org/wiki/University_Hall,_Brown_University), [Van Wickle Gates](https://en.wikipedia.org/wiki/Van_Wickle_Gates) |
+
+The desk with the pool on its screen is imagined. The pool is a new drawing in WebGL, a nod to Evan Wallace's demo.
+
 ## Words
 
 The founders scene is an imagined meeting. Every speech bubble holds words they really said or wrote, in different years and to different people.

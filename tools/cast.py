@@ -128,3 +128,15 @@ def finish(out,part,back):
         if part=='back' and o not in back or part=='front' and o in back: o.visible_camera=False
     shoot(out,part=='front')
 def corners(name,pts): q=[spot(p) for p in pts]; print(name,'[%.4f,%.4f,%.4f,%.4f]'%(max(a[0] for a in (q[0],q[3])),max(a[1] for a in (q[2],q[3])),min(a[0] for a in (q[1],q[2])),min(a[1] for a in (q[0],q[1]))),flush=True)
+
+class Bricks:
+    """Many boxes as one mesh."""
+    U=np.array([(-.5,-.5,-.5),(.5,-.5,-.5),(.5,.5,-.5),(-.5,.5,-.5),(-.5,-.5,.5),(.5,-.5,.5),(.5,.5,.5),(-.5,.5,.5)]); F=np.array([(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+    def __init__(self,m): self.m=m; self.v=[]; self.n=0
+    def add(self,frame,x,y,z,sx,sy,sz):
+        """frame: origin and direction of a wall; x runs along it, y out of it."""
+        (ox,oy),(dx,dy),(nx,ny)=frame; p=self.U*(sx,sy,sz)+(x,y,z); self.v.append(np.stack([ox+p[:,0]*dx+p[:,1]*nx,oy+p[:,0]*dy+p[:,1]*ny,p[:,2]],1)); self.n+=1
+    def lay(self):
+        if self.n: mesh('bricks',np.concatenate(self.v),(self.F[None]+np.arange(self.n)[:,None,None]*8).reshape(-1,4),self.m)
+def frame(a,b,out_):
+    a,b=np.array(a,float),np.array(b,float); d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]]); n=n if n@np.array(out_)>0 else -n; return (tuple(a),tuple(d),tuple(n)),np.linalg.norm(b-a)

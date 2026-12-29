@@ -4,7 +4,7 @@ The story of the design company Figma, painted scene by scene. You scroll from i
 
 A personal fan project. It is not made, sponsored or endorsed by Figma. Every fact and quote is in [SOURCES.md](SOURCES.md).
 
-**Ready:** the headquarters and the founders. **Next:** the idea.
+**Ready:** the headquarters, the founders and the idea. **Next:** the hard years.
 
 ## Run it
 
