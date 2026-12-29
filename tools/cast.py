@@ -63,6 +63,26 @@ def someone(loc,turn=0,scale=1,hands=None,shirt=None,legs=None,skin=None,hair=No
             h=np.array(h if h is not None else (sx*(.235+R.uniform(0,.03)),R.uniform(.0,.09),.83)); sh=np.array([sx*.175,0,1.36]); d=h-sh; mid=sh+d*.5; ln=np.linalg.norm(d); bend=math.sqrt(max(0,.29**2-(ln/2)**2)) if ln<.58 else .0
             if ln>.6: h=sh+d/ln*.6; mid=sh+(h-sh)*.5
             el=mid+np.array([sx*bend*.55,-.1*bend,-bend*.8]); tube([tuple(sh),tuple(el),tuple(h)],.052,C if R.random()<.7 else C,[1.08,.86,.62]); e=(h-el)/max(1e-6,np.linalg.norm(h-el)); ball(tuple(h+e*.03),(.033,.036,.042),S)
+def facing(x,y,z,turn=0,scale=1,shirt='#5f7d8c',skin='#e2a583',hair='#2d211e',style='short',arms='clap',legs='#3f4a5e',jacket=None):
+    """Someone who looks at us, smiling: a few dabs for the face. arms: clap, up, one, down."""
+    S=paint(skin,.7); C=paint(jacket or shirt); Hc=paint(hair); D=paint('#4a2a2c'); f=lambda dx,dz,dy=0: (dx,-.112+dy,1.6+dz)
+    with group((x,y,z),turn,scale):
+        for q in (-1,1): tube([(q*.085,0,.92),(q*.095,0,.5),(q*.1,0,.06)],.078,paint(legs),[1.12,.86,.66])
+        loft([(0,0,q,a,b) for q,a,b in ((.84,.165,.115),(.9,.175,.12),(1.05,.158,.11),(1.2,.182,.118),(1.32,.2,.108),(1.39,.17,.09),(1.43,.1,.07),(1.455,.062,.058))],C)
+        if jacket: mesh('v',[(-.055,-.128,1.4),(.055,-.128,1.4),(.035,-.142,.95),(-.035,-.142,.95)],[(0,1,2,3)],paint(shirt))
+        rod((0,0,1.42),(0,-.01,1.55),.05,S,.047); ball((0,-.012,1.6),(.09,.102,.12),S)
+        for q in (-1,1): ball((q*.089,0,1.59),(.013,.022,.03),S); ball(f(q*.034,.012),(.0095,.006,.0125),D); tube([f(q*.018,.04),f(q*.036,.048,.002),f(q*.054,.04,.008)],.0045,Hc); ball(f(q*.05,-.03,.012),(.017,.008,.013),paint('#e08a76' if skin[1] in 'ef' else skin))
+        ball(f(0,-.012,-.004),(.011,.014,.016),S); m=[f(q,-.047+q*q*7,-.004+abs(q)*.25) for q in np.linspace(-.03,.03,9)]; mesh('smile',m+[f(q,-.066+q*q*28,-.002+abs(q)*.25) for q in np.linspace(.022,-.022,7)],[tuple(range(16))],paint('#fff0e2')); tube([f(q,-.067+q*q*24,-.004+abs(q)*.25) for q in np.linspace(-.026,.026,5)],.0022,paint('#a4524a'))
+        if style=='curly': [ball((.08*math.sin(t)*math.cos(a),.02+.085*math.sin(t)*math.sin(a),1.65+.1*math.cos(t)),R.uniform(.03,.042),Hc) for t,a in zip(np.arccos(R.uniform(.05,1,70)),R.uniform(-math.pi,math.pi,70))]; ball((0,.03,1.63),(.1,.09,.105),Hc)
+        else:
+            ball((0,.022,1.64),(.1,.1,.105),Hc); ball((.02,-.045,1.698),(.082,.06,.035),Hc)
+            if style=='long': [loft([(q*.088,.02,1.66-.09*i,.03,.05) for i in range(4)],Hc) for q in (-1,1)]
+            if style=='bob': [loft([(q*.09,.015,1.66-.06*i,.028,.055) for i in range(3)],Hc) for q in (-1,1)]
+            if style=='bun': ball((0,.02,1.76),.048,Hc)
+        for q in (-1,1):
+            up=arms=='up' or arms=='one' and q>0
+            p=[(q*.175,0,1.36),(q*.33,-.02,1.52),(q*.27,-.04,1.86)] if up else [(q*.175,0,1.36),(q*.29,-.1,1.12),(q*.045,-.27,1.22)] if arms!='down' else [(q*.18,0,1.36),(q*.25,0,1.1),(q*.23,-.06,.86)]
+            tube(p,.052,C,[1.08,.86,.66]); e=p[-1]; ball((e[0]*(.95 if not up else 1),e[1],e[2]+.035),(.034,.034,.046),S)
 def tiny(x,y,z,turn=0,scale=1,up=0,shirt=None):
     """Someone far away: a few dabs. up: arms raised, 0 to 2."""
     c=paint(shirt or str(R.choice(SHIRTS))); sk=paint(str(R.choice(SKINS)),.7); h=paint(str(R.choice(HAIRS)))

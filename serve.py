@@ -1,9 +1,11 @@
 """Serve the story locally without a build or third-party packages."""
 
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+EXTRA = ROOT / "private/local/more.js"
 
 
 class PreviewServer(ThreadingHTTPServer):
@@ -38,6 +40,17 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         ):
             self.send_error(404)
             return None
+        if target in (ROOT, ROOT / "index.html") and EXTRA.exists():
+            # A local copy may add scenes of its own.
+            page = (ROOT / "index.html").read_text().replace(
+                "<html ", f'<html data-extra="{EXTRA.relative_to(ROOT)}" ', 1
+            )
+            body = page.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return BytesIO(body)
         return super().send_head()
 
     def list_directory(self, path):

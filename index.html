@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One More Cursor · the story of Figma, painted by a fan</title>
-<meta name="description" content="The story of Figma, painted scene by scene: the founders, the idea, the launch, every Config and the listing. A personal project, not made by Figma.">
+<meta name="description" content="The story of Figma, painted scene by scene: the founders, the idea, the launch, every Config and the opening bell. A personal project, not made by Figma.">
 <meta name="theme-color" content="#a893b6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l25 11-12 4-5 12z' fill='%23b8433a' stroke='%23fff6e4' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dock.css">
 </head>
 <body>
-<a class="skip" href="#founders">Skip to the founders</a>
 <main id="ride">
   <div id="stage">
     <section class="scene on" data-id="office" aria-labelledby="title">
@@ -25,27 +25,23 @@
       <p id="sub">An unofficial story, from two students to today</p>
     </section>
 
-    <section class="scene" data-id="founders" aria-labelledby="meet">
-      <div class="layer" data-art="talk-view" data-depth=".9"></div>
-      <div class="layer" data-art="talk-room" data-depth="1" role="img" aria-label="A painting of Dylan Field, with dark curls and a black T-shirt, and Evan Wallace, with fair hair and a blue fleece. They sit at a table by a round window above San Francisco and smile at each other."></div>
-      <div class="person" data-name="dylan"><i class="body"></i><b><i class="head"></i><i class="blink"></i></b></div>
-      <div class="person" data-name="evan"><i class="body"></i><b><i class="head"></i><i class="blink"></i></b></div>
-      <div class="layer" data-art="talk-table" data-depth="1.06"></div>
-      <div class="person" data-name="dylan"><i class="arm"></i></div>
-      <div class="person" data-name="evan"><i class="arm"></i></div>
-      <p class="line" data-who="dylan">“Evan was just beyond brilliant.”<cite>Dylan, looking back in 2023</cite></p>
-      <p class="line"><b>2012</b>Dylan wins $100,000 to leave college and build something.</p>
-      <p class="line" data-who="dylan">“Do you want to go do this thing for real?”<cite>Dylan to Evan, as he retold it in 2023</cite></p>
-      <p class="line" data-who="evan">“When we set out to build Figma we knew it would be a challenge.”<cite>Evan, 2015</cite></p>
+    <section class="scene" data-id="founders" aria-labelledby="t-founders">
+      <div class="layer" data-art="sofa-room" data-depth="1" role="img" aria-label="A painting of a room in evening light: a leather sofa in front of a wall of big drawn shapes. This is where Dylan Field and Evan Wallace sit."></div>
+      <div class="tags" aria-hidden="true"><b style="--c:#d9553f">Evan</b><b style="--c:#3f7fbd">Dylan</b></div>
+      <div class="layer" data-art="sofa-table" data-depth="1.7"></div>
+      <div class="notes">
+        <section class="note"><h3><span>2 friends</span></h3><p>And one company to build.</p></section>
+        <section class="note r"><h3><span>$100,000</span></h3><p>Dylan’s fellowship. The condition: leave college.</p></section>
+      </div>
     </section>
 
-    <section class="scene" data-id="campus" aria-labelledby="idea">
+    <section class="scene" data-id="campus" aria-labelledby="t-idea">
       <div class="layer" data-art="gold" data-depth=".1"></div>
       <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="layer" data-art="campus-main" data-depth="1" role="img" aria-label="A painting of Brown University in Providence on an autumn evening: a long brick hall with lit windows, golden trees, and two small friends walking up the path."></div>
       <div class="leaves" aria-hidden="true"></div>
       <div class="layer" data-art="campus-gates" data-depth="3.1"></div>
-      <p class="line">Providence, Rhode Island. Dylan and Evan are both students at Brown University.</p>
+      <div class="notes"><section class="note"><h3><span>Brown</span></h3><p>The university where they meet.</p></section></div>
     </section>
 
     <section class="scene" data-id="desk" aria-label="The pool in the browser">
@@ -53,20 +49,183 @@
       <div class="ripples" aria-hidden="true"><i></i><i></i></div>
       <canvas class="water" aria-hidden="true"></canvas>
       <div class="layer" data-art="desk-chairs" data-depth="1.55"></div>
-      <p class="line"><b>2011</b>Evan puts a pool of water inside a web browser. Touch it, and it ripples.</p>
-      <p class="line">If a browser can hold water, what else can it hold?</p>
-      <p class="line">They try drones. They try a meme maker, for five days.</p>
-      <p class="line">Then the idea that stays: a design tool that lives in the browser.</p>
+      <div class="notes">
+        <section class="note"><h3><span>2011</span></h3><p>Evan puts a pool of water in a browser. Touch it.</p></section>
+        <section class="note r"><h3><span>5 days</span></h3><p>How long their meme maker lasted.</p></section>
+        <section class="note"><h3><span>1 idea</span></h3><p>Design, right in the browser.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="street" aria-labelledby="t-years">
+      <div class="layer" data-art="bright" data-depth=".1"></div>
+      <div class="layer night" data-art="night" data-depth=".1"></div>
+      <i class="sun" aria-hidden="true"></i><i class="moon" aria-hidden="true"></i>
+      <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="layer" data-art="street-city-day" data-depth=".5"></div>
+      <div class="layer night" data-art="street-city-night" data-depth=".5"></div>
+      <div class="layer" data-art="street-main-day" data-depth="1" role="img" aria-label="A painting of a row of San Francisco houses. Days and nights pass, and one attic window is always lit, with two small people inside."></div>
+      <div class="layer night" data-art="street-main-night" data-depth="1"></div>
+      <div class="layer" data-art="street-near-day" data-depth="2.1"></div>
+      <div class="layer night" data-art="street-near-night" data-depth="2.1"></div>
+      <div class="notes">
+        <section class="note"><h3><span>2012</span></h3><p>The work begins.</p></section>
+        <section class="note r"><h3><span>2013</span></h3><p>Days pass.</p></section>
+        <section class="note"><h3><span>2014</span></h3><p>So do nights.</p></section>
+        <section class="note r"><h3><span>15 people</span></h3><p>The whole company, late in 2015.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="bay" aria-labelledby="t-launch">
+      <div class="layer" data-art="bright" data-depth=".1"></div>
+      <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="layer" data-art="bay-main" data-depth="1" role="img" aria-label="A painting of the Golden Gate Bridge on a clear morning, with sailing boats on the bay and San Francisco behind."></div>
+      <div class="layer" data-art="bay-near" data-depth="2.4"></div>
+      <div class="notes">
+        <section class="note"><h3><span>3 Dec 2015</span></h3><p>The first teams get in.</p></section>
+        <section class="note r"><h3><span>28 Sep 2016</span></h3><p>Open to everyone.</p></section>
+        <section class="note"><h3><span>1 file</span></h3><p>Everybody in it, at the same time.</p></section>
+        <section class="note r"><h3><span>40+ plugins</span></h3><p>On day one, August 2019.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="hall" aria-labelledby="t-config">
+      <div class="layer" data-art="hall-main" data-depth="1" role="img" aria-label="A painting of a bright conference hall in the sun. Great banners with bold shapes hang from the ceiling, and people walk below."></div>
+      <div class="layer walk" data-art="hall-walk" data-depth="1.5"></div>
+      <div class="notes">
+        <section class="note"><h3><span>1,000+</span></h3><p>At the first Config, February 2020.</p></section>
+        <section class="note r"><h3><span>40,000+</span></h3><p>Online, one year later.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="stage" aria-label="Config on stage">
+      <div class="layer" data-art="stage-main" data-depth="1" role="img" aria-label="A painting of a dark hall with bars of blue light. One small speaker stands under a very big screen of bright shapes."></div>
+      <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="layer" data-art="stage-crowd" data-depth="1.9"></div>
+      <div class="notes">
+        <section class="note"><h3><span>8,500</span></h3><p>In the room. San Francisco, 2023.</p></section>
+        <section class="note r"><h3><span>11 Configs</span></h3><p>San Francisco, Singapore, London, Bengaluru.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="honours" aria-labelledby="t-awards">
+      <div class="layer" data-art="gold" data-depth=".1"></div>
+      <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="layer" data-art="honours-main-wide" data-depth="1" role="img" aria-label="A painting of three numbers as tall as houses on a hill at evening: 7, 26 and 35, with visitors and flags around them."></div>
+      <div class="layer" data-art="honours-near-wide" data-depth="1.6"></div>
+      <div class="notes">
+        <section class="note"><h3><span>No. 7</span></h3><p>Forbes Cloud 100, 2021</p></section>
+        <section class="note"><h3><span>No. 26</span></h3><p>CNBC Disruptor 50, 2024</p></section>
+        <section class="note r"><h3><span>No. 35</span></h3><p>Fast Company’s most innovative, 2025</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="deal" aria-labelledby="t-deal">
+      <div class="layer" data-art="rain" data-depth=".1"></div>
+      <div class="layer" data-art="deal-far" data-depth=".45"></div>
+      <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="layer piece" data-art="deal-piece" data-depth="1"></div>
+      <div class="layer" data-art="deal-main" data-depth="1" role="img" aria-label="A painting of two glass towers in the rain. The bridge between them is one piece short, and the last piece hangs from a crane."></div>
+      <canvas class="rain" aria-hidden="true"></canvas>
+      <div class="notes">
+        <section class="note"><h3><span>$20 billion</span></h3><p>Adobe agrees to buy Figma. September 2022.</p></section>
+        <section class="note r"><h3><span>459 days</span></h3><p>The bridge stays open.</p></section>
+        <section class="note"><h3><span>$1 billion</span></h3><p>Adobe pays it to walk away. December 2023.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="wall" aria-labelledby="t-york">
+      <div class="layer" data-art="gold" data-depth=".1"></div>
+      <div class="layer" data-art="wall-main" data-depth="1" role="img" aria-label="A painting of a street in New York in low sun: tall stone buildings, yellow cabs, and the stock exchange with its columns and flags."></div>
+      <div class="layer cab" data-art="wall-cab" data-depth="1.3"></div>
+      <div class="notes"><section class="note"><h3><span>31 July 2025</span></h3><p>Figma goes public.</p></section></div>
+    </section>
+
+    <section class="scene" data-id="bell" aria-label="The opening bell">
+      <div class="layer" data-art="bell-main" data-depth=".94" role="img" aria-label="A painting of a white stone balcony. People clap and cheer behind a big golden bell, in front of a blue screen that says FIG, 31 July 2025."></div>
+      <div class="layer" data-art="bell-front" data-depth="1"></div>
+      <div class="layer gong" data-art="bell-bell" data-depth="1"></div>
+      <canvas class="confetti" aria-hidden="true"></canvas>
+      <button type="button" class="ring" aria-label="Ring the bell"></button>
+      <div class="notes">
+        <section class="note"><h3><span>$33</span></h3><p>One share, before the bell.</p></section>
+        <section class="note r"><h3><span>$115.50</span></h3><p>That evening.</p></section>
+      </div>
+    </section>
+
+    <section class="scene" data-id="city" aria-labelledby="t-today">
+      <div class="layer" data-art="gold" data-depth=".1"></div>
+      <div class="layer" data-art="city-main" data-depth="1" role="img" aria-label="A painting of San Francisco from the air at blue hour. Thousands of windows are lit, and small paper cursors fly over the roofs."></div>
+      <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="notes">
+        <section class="note"><h3><span>$391 million</span></h3><p>Revenue, third quarter of 2026.</p></section>
+        <section class="note r"><h3><span>+43%</span></h3><p>More than the year before.</p></section>
+        <section class="note"><h3><span>25 May 2027</span></h3><p>The next Config. Pier 80, San Francisco.</p></section>
+      </div>
     </section>
 
     <div id="fog" aria-hidden="true"></div>
-    <div class="card" data-at="meet"><h2 id="meet">Dylan and Evan</h2><p>Figma’s founders met at Brown University. Evan was Dylan’s teaching assistant. This scene is imagined, their words are real.</p></div>
-    <div class="card" data-at="next"><h2>Next: the hard years</h2><p>This chapter is still being painted.</p></div>
-    <div class="card" data-at="idea"><h2 id="idea">The idea</h2><p>It starts with two students and a pool of water.</p></div>
+    <canvas id="flight" aria-hidden="true"></canvas>
+    <div id="cards">
+      <div class="card" data-for="founders"><h2 id="t-founders">Dylan &amp; Evan</h2><p>The founders</p></div>
+      <div class="card" data-for="campus"><h2 id="t-idea">The idea</h2><p>Water in a browser</p></div>
+      <div class="card" data-for="street"><h2 id="t-years">The hard years</h2><p>One window stays lit</p></div>
+      <div class="card" data-for="bay"><h2 id="t-launch">The launch</h2><p>Out in the open</p></div>
+      <div class="card" data-for="hall"><h2 id="t-config">Config</h2><p>Everybody comes together</p></div>
+      <div class="card" data-for="honours"><h2 id="t-awards">The awards</h2><p>The world takes note</p></div>
+      <div class="card" data-for="deal"><h2 id="t-deal">The deal</h2><p>That never closed</p></div>
+      <div class="card" data-for="wall"><h2 id="t-york">New York</h2><p>The opening bell</p></div>
+      <div class="card" data-for="city"><h2 id="t-today">Today</h2><p>A light in every window</p></div>
+      <div class="card" data-for="end"><h2>One more cursor</h2><p>There is always room for yours</p></div>
+    </div>
     <p id="hint" aria-hidden="true">Scroll<i></i></p>
+    <div class="dim"></div>
+    <nav class="nav" id="nav" aria-label="Chapters">
+      <div class="bar">
+        <i class="pill"></i>
+        <button type="button" aria-expanded="false">Start</button>
+        <button type="button" aria-expanded="false">Idea</button>
+        <button type="button" aria-expanded="false">Launch</button>
+        <button type="button" aria-expanded="false">Config</button>
+        <button type="button" aria-expanded="false">Deal</button>
+        <button type="button" aria-expanded="false">New York</button>
+        <button type="button" aria-expanded="false">Today</button>
+      </div>
+      <div class="panel">
+        <div class="list"><ul>
+          <li><a href="#office" data-image="art/preview-office.webp" data-caption="760 Market Street, San Francisco">Headquarters</a></li>
+          <li><a href="#founders" data-image="art/preview-founders.webp" data-caption="Dylan Field and Evan Wallace">The founders</a></li>
+        </ul></div>
+        <div class="list"><ul>
+          <li><a href="#campus" data-image="art/preview-campus.webp" data-caption="Autumn in Providence">Brown University</a></li>
+          <li><a href="#desk" data-image="art/preview-desk.webp" data-caption="Water in a browser, 2011">The pool</a></li>
+          <li><a href="#street" data-image="art/preview-street.webp" data-caption="One window stays lit">The hard years</a></li>
+        </ul></div>
+        <div class="list"><ul>
+          <li><a href="#bay" data-image="art/preview-bay.webp" data-caption="Open to everyone, 2016">The launch</a></li>
+        </ul></div>
+        <div class="list"><ul>
+          <li><a href="#hall" data-image="art/preview-hall.webp" data-caption="The first Config, 2020">The hall</a></li>
+          <li><a href="#stage" data-image="art/preview-stage.webp" data-caption="Eleven Configs so far">The stage</a></li>
+          <li><a href="#honours" data-image="art/preview-honours.webp" data-caption="No. 7, No. 26, No. 35">The awards</a></li>
+        </ul></div>
+        <div class="list"><ul>
+          <li><a href="#deal" data-image="art/preview-deal.webp" data-caption="One piece short">The Adobe deal</a></li>
+        </ul></div>
+        <div class="list"><ul>
+          <li><a href="#wall" data-image="art/preview-wall.webp" data-caption="The last morning of July">The street</a></li>
+          <li><a href="#bell" data-image="art/preview-bell.webp" data-caption="31 July 2025">The bell</a></li>
+        </ul></div>
+        <div class="list"><ul>
+          <li><a href="#city" data-image="art/preview-city.webp" data-caption="San Francisco at blue hour">Figma today</a></li>
+        </ul></div>
+      </div>
+      <a class="visit" href="https://www.figma.com/" target="_blank" rel="noopener" aria-label="Open Figma, opens in a new tab">
+        <span>Open Figma</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg>
+      </a>
+    </nav>
+    <div class="travel" role="status"><small>Going to</small><b></b></div>
   </div>
 </main>
-<nav id="places" aria-label="Chapters"><a href="#office">Headquarters</a><a href="#founders">Founders</a><a href="#campus">The idea</a></nav>
 <footer class="foot">A personal project by a fan. Not made, sponsored or endorsed by Figma. <a href="https://github.com/keval-gadhiya/one-more-cursor/blob/main/SOURCES.md">Sources</a></footer>
 <script type="module" src="main.js"></script>
 </body>
