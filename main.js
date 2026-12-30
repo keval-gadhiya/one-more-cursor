@@ -24,7 +24,12 @@ if (extra) (await import(new URL(extra, document.baseURI))).default(stage, plans
 // browser would cut it into tiles for a 4K screen and drop some while scrolling.
 async function hang(el, url) {
   takeDown(el);
-  const mine = el.hanging = {}, answer = await fetch(url);
+  const mine = el.hanging = {};
+  let answer;
+  for (let tries = 0; !answer; tries++) {
+    try { answer = await fetch(url); }
+    catch (e) { if (tries === 3) throw e; await new Promise(r => setTimeout(r, 300*2**tries)); }
+  }
   if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
   const bitmap = await createImageBitmap(await answer.blob());
   if (el.hanging !== mine) return bitmap.close();
