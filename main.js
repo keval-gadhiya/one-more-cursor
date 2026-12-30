@@ -7,7 +7,7 @@ import { rain, confetti } from './weather.js';
 // Scrolling is the clock. Every frame is worked out from one number, the
 // position in screens, so the story runs the same way forwards and backwards.
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
-const stage = $('#stage'), ride = $('#ride'), title = $('#title'), sub = $('#sub'), dusk = $('#dusk'), fog = $('#fog'), hint = $('#hint');
+const stage = $('#stage'), ride = $('#ride'), title = $('#title'), sub = $('#sub'), dusk = $('#dusk'), fog = $('#fog'), hint = $('#hint'), foot = $('.foot'), last = $('.card[data-for="end"]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t));
 const lerp = (a, b, t) => a+(b-a)*t;
@@ -18,6 +18,28 @@ const over = (t, a, b) => clamp((t-a)/(b-a));
 // A local copy may add scenes of its own.
 const { extra } = document.documentElement.dataset;
 if (extra) (await import(new URL(extra, document.baseURI))).default(stage, plans);
+
+// ---- pictures
+// Each painting is one finished texture in its own size. As a CSS background the
+// browser would cut it into tiles for a 4K screen and drop some while scrolling.
+async function hang(el, url) {
+  takeDown(el);
+  const mine = el.hanging = {}, answer = await fetch(url);
+  if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+  const bitmap = await createImageBitmap(await answer.blob());
+  if (el.hanging !== mine) return bitmap.close();
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width; canvas.height = bitmap.height;
+  canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
+  el.prepend(canvas);
+  el.canvas = canvas;
+}
+function takeDown(el) {
+  el.hanging = null;
+  if (!el.canvas) return;
+  el.canvas.width = el.canvas.height = 0;
+  el.canvas.remove(); el.canvas = null;
+}
 
 // ---- the timeline, in screens of scrolling
 const card = id => $(`.card[data-for="${id}"]`);
@@ -52,20 +74,43 @@ for (const s of scenes) {
 const BANKS = [[-.12,-.06,-1],[.42,-.14,1],[.1,.2,-1],[.55,.26,1],[-.2,.48,-1],[.3,.56,1],[.6,.62,1],[.02,.74,-1]];
 const banks = BANKS.map(([x, y, side], i) => {
   const el = document.createElement('i');
-  el.style.backgroundImage = `url(art/fog-${i%3}.webp)`;
+  hang(el, `art/fog-${i%3}.webp`);
   fog.append(el);
   return { el, x, y, side, lag: (i*37%11)/11*.16 };
 });
+// Fast scrolling would make bright fog and dark scenes flash in turn. So the fog
+// takes its time, stays shut until the reader slows down, and opens only on a
+// painting that is ready to be seen.
+let mist = 0, shown = 0, ripe = 0;
+function phaseAt(t) {
+  const f = fogs.find(f => t > f.close && t < f.clear);
+  return !f ? 0 : t < f.part ? over(t, f.close, f.full) : 1+over(t, f.part, f.clear);
+}
+function gather(t, dt, now, atOnce) {
+  const due = swap.filter(q => t >= q).length;
+  if (atOnce) { shown = due; mist = phaseAt(t); return false; }
+  let want = phaseAt(t);
+  const fast = Math.abs(speed) > 4, shut = mist > .75 && mist < 1.25;
+  if (due !== shown || shut && (fast || now < ripe || scenes[shown].waiting)) want = 1;
+  else if (!want && mist >= 1) want = 2;
+  if (mist === 0 && want > 1) mist = 2;
+  else if (mist === 2 && want < 1) mist = 0;
+  const most = 2.6*dt;
+  mist += clamp(want-mist, -most, most);
+  if (due !== shown && Math.abs(mist-1) < .001) { shown = due; ripe = now+160; }
+  if (mist === 2) mist = 0;
+  return mist !== want && !(want === 2 && mist === 0) || want === 1 && phaseAt(t) !== 1;
+}
 function weather(t) {
-  let phase = 0;
+  const phase = mist, cover = smooth(over(Math.min(phase, 2-phase), .7, 1));
   for (const f of fogs) {
-    if (t > f.close && t < f.clear) phase = t < f.part ? over(t, f.close, f.full) : 1+over(t, f.part, f.clear);
     if (!f.card) continue;
-    const show = smooth(over(t, f.full-.2, f.full+.05))*(1-smooth(over(t, f.part-.02, f.part+.22)));
+    const show = smooth(over(t, f.full-.2, f.full+.05))*(1-smooth(over(t, f.part-.02, f.part+.22)))*(calm.matches ? 1 : cover);
     f.card.style.opacity = show;
     f.card.style.visibility = show > .004 ? 'visible' : 'hidden';
     f.card.style.transform = calm.matches ? 'none' : `translate3d(0,${(1-settle(over(t, f.full-.2, f.full+.15)))*40-smooth(over(t, f.part-.02, f.part+.3))*50}px,0)`;
   }
+  foot.style.opacity = last.style.opacity; foot.style.visibility = last.style.visibility;
   const on = phase > 0 && phase < 2;
   fog.classList.toggle('on', on && !calm.matches);
   fog.style.setProperty('--veil', phase <= 1 ? smooth(over(phase, .62, .97)) : 1-smooth(over(phase, 1.02, 1.42)));
@@ -136,22 +181,25 @@ function route() {
 }
 
 // ---- only the scenes near the reader exist; the rest give their memory back
-const art = name => `url(art/${name}.webp)`;
 const CLOUDS = { founders: 'cloud', wall: 'heap', campus: 'cloud', street: 'heap', bay: 'heap', honours: 'cloud', deal: 'cloud', city: 'cloud' };
 function ready(s) {
   if (s.ready) return;
-  s.ready = true;
-  for (const l of s.layers) l.el.style.backgroundImage = l.art.includes('/') ? `url(${l.art}-${shape}.webp)` : art(l.art.endsWith('-wide') ? l.art : `${l.art}-${shape}`);
-  s.drift?.forEach((c, i) => { c.el.style.backgroundImage = art(`${CLOUDS[s.id]}-${i}`); });
-  if (s.id === 'desk') beams.forEach((el, i) => { el.style.backgroundImage = art(`ripple-${i}`); });
+  s.ready = s.waiting = true;
+  const art = name => `art/${name}.webp`, mine = s.token = {};
+  const hung = s.layers.map(l => hang(l.el, l.art.includes('/') ? `${l.art}-${shape}.webp` : art(l.art.endsWith('-wide') ? l.art : `${l.art}-${shape}`)));
+  s.drift?.forEach((c, i) => hung.push(hang(c.el, art(`${CLOUDS[s.id]}-${i}`))));
+  if (s.id === 'desk') beams.forEach((el, i) => hung.push(hang(el, art(`ripple-${i}`))));
+  const done = () => { if (s.token === mine) { s.waiting = false; wake(); } };
+  Promise.allSettled(hung).then(done);
+  setTimeout(done, 6000);
 }
 function park(s) {
   if (!s.ready) return;
-  s.ready = false;
-  for (const l of s.layers) l.el.style.backgroundImage = '';
-  s.drift?.forEach(c => { c.el.style.backgroundImage = ''; });
+  s.ready = s.waiting = false; s.token = null;
+  for (const l of s.layers) takeDown(l.el);
+  s.drift?.forEach(c => takeDown(c.el));
   if (s.id !== 'desk') return;
-  beams.forEach(el => { el.style.backgroundImage = ''; });
+  beams.forEach(takeDown);
   if (pool) { pool.release(); pool = null; const fresh = glass.cloneNode(); glass.replaceWith(fresh); glass = fresh; }
 }
 
@@ -308,7 +356,8 @@ function paint(s, t, now) {
   const u = over(t, s.open, s.to), c = camera(s, u), time = calm.matches ? 0 : now/1000;
   for (const l of s.layers) if (l.el !== tram && l.el !== gong) move(l.el, look(s, c, l.depth));
   life[s.id]?.(s, u, now, c, time);
-  for (const el of s.notes) el.classList.toggle('on', t >= el.from && t < el.until);
+  // Words wait for a reader who has slowed down.
+  for (const el of s.notes) el.classList.toggle('on', t >= el.from && t < el.until && (Math.abs(speed) < 4 || el.classList.contains('on')));
 }
 
 // ---- the dock
@@ -328,7 +377,8 @@ function tick(now) {
   const dt = Math.min(.05, (now-before)/1000 || .016);
   before = now;
   const goal = clamp(scrollY/H, 0, END);
-  if (calm.matches || leaping || spot < 0) { spot = goal; speed = 0; leaping = false; }
+  const atOnce = calm.matches || leaping || spot < 0;
+  if (atOnce) { spot = goal; speed = 0; leaping = false; }
   else {
     // A critically damped spring: it follows the scroll without overshooting.
     const w = 12, n = Math.ceil(dt/.008), h = dt/n;
@@ -337,10 +387,10 @@ function tick(now) {
   }
   const f = 1-Math.exp(-dt*5);
   mouse.x += (mouse.toX-mouse.x)*f; mouse.y += (mouse.toY-mouse.y)*f;
+  const rolling = gather(spot, dt, now, atOnce);
   scenes.forEach((s, i) => {
-    if (spot > s.open-1.4 && spot < s.to+.5) ready(s); else park(s);
-    // The scenes change places behind the fog.
-    const on = spot >= (i ? swap[i-1] : -1) && spot < (swap[i] ?? 1e3);
+    if (i === shown || spot > s.open-1.4 && spot < s.to+.5) ready(s); else park(s);
+    const on = i === shown;
     s.el.classList.toggle('on', on);
     if (!on) return;
     if (stage.dataset.place !== s.id) { stage.dataset.place = s.id; menu(); }
@@ -349,7 +399,7 @@ function tick(now) {
   weather(spot);
   const flying = traveller.draw(spot, now, calm.matches);
   hint.classList.toggle('off', spot > .05);
-  if (spot !== goal || !calm.matches && (flying || arrive < 1) || Math.abs(mouse.x-mouse.toX)+Math.abs(mouse.y-mouse.toY) > .002) wake();
+  if (rolling || spot !== goal || !calm.matches && (flying || arrive < 1) || Math.abs(mouse.x-mouse.toX)+Math.abs(mouse.y-mouse.toY) > .002) wake();
 }
 
 // ---- input
